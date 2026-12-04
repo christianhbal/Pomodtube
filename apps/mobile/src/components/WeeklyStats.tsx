@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import type { DayStat } from '../lib/sessionHistory';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { DayStat, StatsRange } from '../lib/sessionHistory';
 import { colors, radius } from '../theme';
 
 function formatMinutes(total: number): string {
@@ -20,13 +20,26 @@ function formatDayMinutes(total: number): string {
   return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
 }
 
+const RANGE_LABELS: Record<StatsRange, string> = {
+  week: 'Semana',
+  month: 'Mes',
+};
+
 type Props = {
   days: DayStat[];
   totalMinutes: number;
+  range: StatsRange;
+  onRangeChange: (range: StatsRange) => void;
 };
 
-export function WeeklyStats({ days, totalMinutes }: Props) {
+export function WeeklyStats({
+  days,
+  totalMinutes,
+  range,
+  onRangeChange,
+}: Props) {
   const [plotHeight, setPlotHeight] = useState(0);
+  const isMonth = range === 'month';
 
   const maxMinutes = Math.max(1, ...days.map((day) => day.minutes));
   const maxHours = Math.max(1, Math.ceil(maxMinutes / 60));
@@ -44,7 +57,34 @@ export function WeeklyStats({ days, totalMinutes }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Esta semana</Text>
+        <View style={styles.segmented}>
+          {(['week', 'month'] as const).map((option) => {
+            const active = range === option;
+
+            return (
+              <Pressable
+                key={option}
+                onPress={() => onRangeChange(option)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  option === 'week' ? 'Ver semana' : 'Ver mes'
+                }
+                accessibilityState={{ selected: active }}
+                style={[styles.segment, active && styles.segmentActive]}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    active && styles.segmentTextActive,
+                  ]}
+                >
+                  {RANGE_LABELS[option]}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         <Text style={styles.total}>{formatMinutes(totalMinutes)}</Text>
       </View>
 
@@ -71,7 +111,7 @@ export function WeeklyStats({ days, totalMinutes }: Props) {
             />
           ))}
 
-          <View style={styles.bars}>
+          <View style={[styles.bars, isMonth && styles.barsMonth]}>
             {days.map((day) => {
               const percent = Math.max(
                 day.minutes === 0 ? 1.5 : 4,
@@ -83,6 +123,7 @@ export function WeeklyStats({ days, totalMinutes }: Props) {
                   <View
                     style={[
                       styles.bar,
+                      isMonth && styles.barMonth,
                       {
                         height: `${percent}%`,
                         backgroundColor: day.isToday ? colors.focus : colors.long,
@@ -97,20 +138,29 @@ export function WeeklyStats({ days, totalMinutes }: Props) {
         </View>
       </View>
 
-      <View style={styles.labels}>
+      <View style={[styles.labels, isMonth && styles.labelsMonth]}>
         <View style={styles.axisSpacer} />
 
         {days.map((day) => (
           <View key={day.key} style={styles.labelColumn}>
-            <Text style={[styles.label, day.isToday && styles.labelToday]}>
-              {day.label}
-            </Text>
             <Text
               numberOfLines={1}
-              style={[styles.minutes, day.isToday && styles.minutesToday]}
+              style={[
+                styles.label,
+                isMonth && styles.labelMonth,
+                day.isToday && styles.labelToday,
+              ]}
             >
-              {day.minutes > 0 ? formatDayMinutes(day.minutes) : '—'}
+              {day.label}
             </Text>
+            {!isMonth ? (
+              <Text
+                numberOfLines={1}
+                style={[styles.minutes, day.isToday && styles.minutesToday]}
+              >
+                {day.minutes > 0 ? formatDayMinutes(day.minutes) : '—'}
+              </Text>
+            ) : null}
           </View>
         ))}
       </View>
@@ -133,10 +183,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  title: {
-    color: colors.text,
-    fontSize: 13,
+  segmented: {
+    flexDirection: 'row',
+    padding: 2,
+    gap: 2,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  segment: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.pill,
+  },
+  segmentActive: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  segmentText: {
+    color: colors.muted,
+    fontSize: 10,
     fontWeight: '600',
+  },
+  segmentTextActive: {
+    color: colors.text,
   },
   total: {
     color: colors.focus,
@@ -178,6 +250,9 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: 6,
   },
+  barsMonth: {
+    gap: 1,
+  },
   column: {
     flex: 1,
     alignItems: 'center',
@@ -188,9 +263,16 @@ const styles = StyleSheet.create({
     minHeight: 3,
     borderRadius: 4,
   },
+  barMonth: {
+    width: '70%',
+    borderRadius: 2,
+  },
   labels: {
     flexDirection: 'row',
     gap: 6,
+  },
+  labelsMonth: {
+    gap: 1,
   },
   axisSpacer: {
     width: 22,
@@ -203,6 +285,10 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 10,
     lineHeight: 12,
+  },
+  labelMonth: {
+    fontSize: 8,
+    lineHeight: 10,
   },
   labelToday: {
     color: colors.focus,

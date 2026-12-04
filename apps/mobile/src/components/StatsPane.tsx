@@ -4,11 +4,16 @@ import { colors } from '../theme';
 import { WeeklyStats } from './WeeklyStats';
 
 export function StatsPane() {
-  const { days, totalMinutes } = useWeeklyStats();
+  const { days, totalMinutes, range, setRange } = useWeeklyStats();
 
   return (
     <View style={styles.container}>
-      <WeeklyStats days={days} totalMinutes={totalMinutes} />
+      <WeeklyStats
+        days={days}
+        totalMinutes={totalMinutes}
+        range={range}
+        onRangeChange={setRange}
+      />
     </View>
   );
 }

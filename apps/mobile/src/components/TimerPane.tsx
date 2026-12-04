@@ -75,7 +75,7 @@ export function TimerPane({ pomodoro }: Props) {
           <View style={styles.side}>
             <View style={[styles.dot, { backgroundColor: accent }]} />
             <Text style={styles.phaseLabel} numberOfLines={1}>
-              {free ? 'Try-hard' : PHASES[phase].label}
+              {free ? 'Focus' : PHASES[phase].label}
             </Text>
           </View>
 
@@ -102,17 +102,17 @@ export function TimerPane({ pomodoro }: Props) {
               <Text
                 style={[styles.segmentText, free && styles.segmentTextActive]}
               >
-                Try-hard
+                Focus
               </Text>
             </Pressable>
           </View>
 
           <View style={[styles.side, styles.sideRight]}>
-            <Text style={styles.sessionText} numberOfLines={1}>
-              {free
-                ? 'Sin límite'
-                : `${completed} ${completed === 1 ? 'sesión' : 'sesiones'}`}
-            </Text>
+            {!free ? (
+              <Text style={styles.sessionText} numberOfLines={1}>
+                {completed} {completed === 1 ? 'sesión' : 'sesiones'}
+              </Text>
+            ) : null}
           </View>
         </View>
 

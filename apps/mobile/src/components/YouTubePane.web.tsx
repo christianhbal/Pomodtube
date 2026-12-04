@@ -1,6 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createElement, useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { getSessionItem, setSessionItem } from '../lib/sessionStorage';
 import { embedUrl } from '../lib/youtube';
 import { colors, radius } from '../theme';
 import { YouTubePicker } from './YouTubePicker';
@@ -16,7 +16,8 @@ export function YouTubePane() {
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
+    // La pestaña recuerda el video; una pestaña nueva arranca sin nada.
+    getSessionItem(STORAGE_KEY)
       .then((saved) => setVideoId(saved || null))
       .catch(() => setVideoId(null))
       .finally(() => setHydrated(true));
@@ -25,7 +26,7 @@ export function YouTubePane() {
   const apply = useCallback((id: string) => {
     setVideoId(id);
     setEditing(false);
-    AsyncStorage.setItem(STORAGE_KEY, id).catch(() => {});
+    setSessionItem(STORAGE_KEY, id).catch(() => {});
   }, []);
 
   if (!hydrated) return <View style={styles.container} />;

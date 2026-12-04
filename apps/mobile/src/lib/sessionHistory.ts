@@ -20,6 +20,8 @@ export type DayStat = {
   isToday: boolean;
 };
 
+export type StatsRange = 'week' | 'month';
+
 const DAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 let cache: StudySession[] | null = null;
@@ -136,6 +138,27 @@ function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
+/** Minutos de foco cuyo `endedAt` cae dentro del rango. */
+function focusMinutes(
+  sessions: StudySession[],
+  start: Date,
+  end: Date,
+): number {
+  const startMs = start.getTime();
+  const endMs = end.getTime();
+
+  return Math.round(
+    sessions.reduce((sum, session) => {
+      if (session.phase !== 'focus') return sum;
+
+      const ended = new Date(session.endedAt).getTime();
+      return ended >= startMs && ended < endMs
+        ? sum + session.durationSeconds / 60
+        : sum;
+    }, 0),
+  );
+}
+
 /**
  * Minutos de foco por día de la semana actual (lunes a domingo).
  * Solo cuenta fases `focus`: las pausas no son tiempo de estudio.
@@ -158,20 +181,33 @@ export function getWeekStats(
       monday.getDate() + index + 1,
     );
 
-    const minutes = sessions.reduce((sum, session) => {
-      if (session.phase !== 'focus') return sum;
-
-      const ended = new Date(session.endedAt).getTime();
-      if (ended >= dayStart.getTime() && ended < dayEnd.getTime()) {
-        return sum + session.durationSeconds / 60;
-      }
-      return sum;
-    }, 0);
-
     return {
       key: dayStart.toISOString().slice(0, 10),
       label,
-      minutes: Math.round(minutes),
+      minutes: focusMinutes(sessions, dayStart, dayEnd),
+      isToday: isSameDay(dayStart, now),
+    };
+  });
+}
+
+/** Minutos de foco por cada día del mes actual. */
+export function getMonthStats(
+  sessions: StudySession[],
+  now = new Date(),
+): DayStat[] {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  return Array.from({ length: daysInMonth }, (_, index) => {
+    const day = index + 1;
+    const dayStart = new Date(year, month, day);
+    const dayEnd = new Date(year, month, day + 1);
+
+    return {
+      key: `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+      label: String(day),
+      minutes: focusMinutes(sessions, dayStart, dayEnd),
       isToday: isSameDay(dayStart, now),
     };
   });

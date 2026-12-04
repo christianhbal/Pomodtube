@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { getSessionItem, setSessionItem } from '../lib/sessionStorage';
 import { parseVideoId } from '../lib/youtube';
 import {
   hasYouTubeSearch,
@@ -16,6 +17,15 @@ import {
   type YouTubeSearchResult,
 } from '../lib/youtubeSearch';
 import { colors, radius } from '../theme';
+
+const SEARCH_KEY = 'youtube.search.v1';
+
+type PersistedSearch = {
+  query?: string;
+  results?: YouTubeSearchResult[];
+  searched?: boolean;
+  error?: string | null;
+};
 
 type Props = {
   onSelect: (videoId: string) => void;
@@ -27,8 +37,43 @@ export function YouTubePicker({ onSelect }: Props) {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   const searchEnabled = hasYouTubeSearch;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getSessionItem(SEARCH_KEY)
+      .then((raw) => {
+        if (cancelled || !raw) return;
+
+        const saved = JSON.parse(raw) as PersistedSearch | null;
+        if (!saved || typeof saved !== 'object') return;
+
+        if (typeof saved.query === 'string') setQuery(saved.query);
+        if (Array.isArray(saved.results)) setResults(saved.results);
+        if (saved.searched) setSearched(true);
+        if (typeof saved.error === 'string') setError(saved.error);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setHydrated(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    setSessionItem(
+      SEARCH_KEY,
+      JSON.stringify({ query, results, searched, error }),
+    ).catch(() => {});
+  }, [hydrated, query, results, searched, error]);
 
   const run = async () => {
     const value = query.trim();
