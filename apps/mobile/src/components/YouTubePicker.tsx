@@ -79,9 +79,13 @@ export function YouTubePicker({ onSelect }: Props) {
     const value = query.trim();
     if (!value || loading) return;
 
-    // Si ya es una URL o un ID, no gastamos cuota: lo cargamos directo.
+    // Una palabra de 11 letras (por ejemplo "matematicas") también coincide
+    // con el patrón de ID de YouTube. Si no vino como URL ni tiene números o
+    // símbolos, la tratamos como búsqueda y no como video directo.
     const direct = parseVideoId(value);
-    if (direct) {
+    const fromUrl = direct !== null && value !== direct;
+    const idLike = direct !== null && /[0-9_-]/.test(value);
+    if (direct && (fromUrl || idLike || !searchEnabled)) {
       onSelect(direct);
       return;
     }

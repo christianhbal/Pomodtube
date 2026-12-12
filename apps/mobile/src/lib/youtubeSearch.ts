@@ -27,9 +27,11 @@ export type YouTubeSearchError = 'missing_key' | 'quota' | 'request_failed';
 /**
  * Búsqueda oficial con YouTube Data API v3.
  *
- * La key va en `EXPO_PUBLIC_YOUTUBE_API_KEY` (apps/mobile/.env). Es una key
- * limitada por cuota, no un secreto de backend; conviene restringirla a la
- * YouTube Data API y, cuando compiles el APK, al paquete de la app.
+ * `maxResults=50` es el máximo por página: YouTube no entrega "todos" los
+ * resultados, sino una página rankeada. La key va en
+ * `EXPO_PUBLIC_YOUTUBE_API_KEY` (apps/mobile/.env). Es una key limitada por
+ * cuota, no un secreto de backend; conviene restringirla a la YouTube Data API
+ * y, cuando compiles el APK, al paquete de la app.
  */
 export async function searchYouTube(
   query: string,
@@ -41,7 +43,7 @@ export async function searchYouTube(
     'type=video',
     'videoEmbeddable=true',
     'relevanceLanguage=es',
-    'maxResults=12',
+    'maxResults=50',
     `q=${encodeURIComponent(query)}`,
     `key=${encodeURIComponent(API_KEY)}`,
   ].join('&');
