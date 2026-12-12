@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import {
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { useFocusBackground } from '../hooks/useFocusBackground';
 import { PHASES, type PomodoroApi } from '../hooks/usePomodoro';
 import { colors, radius } from '../theme';
+import { FocusBackgroundControl } from './FocusBackgroundControl';
 
 function format(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -19,6 +22,7 @@ type Props = { pomodoro: PomodoroApi };
 
 export function TimerPane({ pomodoro }: Props) {
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const background = useFocusBackground();
 
   const {
     mode,
@@ -40,6 +44,12 @@ export function TimerPane({ pomodoro }: Props) {
   const accent = free ? colors.long : colors[phase];
   const shown = free ? tryhard.elapsed : remaining;
   const idle = free && !tryhard.running && tryhard.elapsed === 0;
+
+  // La foto acompaña solo una sesión de foco ya iniciada: también se ve en
+  // pausa, pero nunca en las pausas del Pomodoro ni antes de empezar.
+  const backgroundActive = free
+    ? tryhard.running || tryhard.elapsed > 0
+    : phase === 'focus' && (running || progress > 0);
 
   // El tiempo ocupa el panel completo: crece con el espacio disponible.
   const timeSize =
@@ -65,6 +75,23 @@ export function TimerPane({ pomodoro }: Props) {
         setSize({ width, height });
       }}
     >
+      {backgroundActive && background.image ? (
+        <View
+          style={styles.background}
+          pointerEvents="none"
+          accessible={false}
+          nativeID="focus-background"
+        >
+          <Image
+            source={{ uri: background.image }}
+            style={styles.backgroundImage}
+            resizeMode="cover"
+            accessible={false}
+          />
+          <View style={styles.backgroundShade} />
+        </View>
+      ) : null}
+
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -223,6 +250,16 @@ export function TimerPane({ pomodoro }: Props) {
         </View>
       </View>
       </ScrollView>
+
+      {background.ready ? (
+        <FocusBackgroundControl
+          image={background.image}
+          onSave={background.save}
+          onRemove={background.clear}
+          error={background.error}
+          compact={size.width > 0 && size.width < 760}
+        />
+      ) : null}
     </View>
   );
 }
@@ -231,6 +268,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  background: {
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
+  },
+  backgroundImage: {
+    width: '100%',
+    height: '100%',
+    opacity: 0.26,
+  },
+  backgroundShade: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.bg,
+    opacity: 0.18,
   },
   scroll: {
     flex: 1,
