@@ -12,6 +12,7 @@ import { AccountBar } from './src/components/AccountBar';
 import { AuthPanel } from './src/components/AuthPanel';
 import { AuthProvider, useAuth } from './src/components/AuthProvider';
 import { GoalsPanel } from './src/components/GoalsPanel';
+import { ServerWakeOverlay } from './src/components/ServerWakeOverlay';
 import { StatsPane } from './src/components/StatsPane';
 import { TimerPane } from './src/components/TimerPane';
 import { YouTubePane } from './src/components/YouTubePane';
@@ -125,6 +126,7 @@ export default function App() {
         <AuthProvider>
           <Main />
         </AuthProvider>
+        <ServerWakeOverlay />
       </View>
     </SafeAreaProvider>
   );
