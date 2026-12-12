@@ -45,10 +45,10 @@ export function TimerPane({ pomodoro }: Props) {
   const shown = free ? tryhard.elapsed : remaining;
   const idle = free && !tryhard.running && tryhard.elapsed === 0;
 
-  // La foto acompaña solo una sesión de foco ya iniciada: también se ve en
-  // pausa, pero nunca en las pausas del Pomodoro ni antes de empezar.
+  // La foto acompaña solo una sesión de foco ya iniciada. En Focus se ve
+  // mientras corre: al pausar se oculta. En Pomodoro también se ve en pausa.
   const backgroundActive = free
-    ? tryhard.running || tryhard.elapsed > 0
+    ? tryhard.running
     : phase === 'focus' && (running || progress > 0);
   const backgroundUri = backgroundActive ? background.image : null;
   const showBackground = Boolean(backgroundUri);
