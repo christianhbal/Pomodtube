@@ -18,12 +18,13 @@ export function parseVideoId(input: string): string | null {
 /**
  * URL del reproductor oficial embebido.
  * - `playsinline` evita que iOS abra el player a pantalla completa.
- * - `autoplay` + `mute` es la única combinación que el navegador permite.
+ * - `autoplay` con sonido puede ser bloqueado por algunos navegadores; si
+ *   pasa, el primer toque reproduce el video.
  * - `loop` + `playlist` repite el mismo video indefinidamente.
  */
 export function embedUrl(id: string): string {
   return (
     `https://www.youtube.com/embed/${id}` +
-    `?playsinline=1&rel=0&autoplay=1&mute=1&loop=1&playlist=${id}`
+    `?playsinline=1&rel=0&autoplay=1&mute=0&loop=1&playlist=${id}`
   );
 }

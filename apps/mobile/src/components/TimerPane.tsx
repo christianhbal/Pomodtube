@@ -50,6 +50,8 @@ export function TimerPane({ pomodoro }: Props) {
   const backgroundActive = free
     ? tryhard.running || tryhard.elapsed > 0
     : phase === 'focus' && (running || progress > 0);
+  const backgroundUri = backgroundActive ? background.image : null;
+  const showBackground = Boolean(backgroundUri);
 
   // El tiempo ocupa el panel completo: crece con el espacio disponible.
   const timeSize =
@@ -75,7 +77,7 @@ export function TimerPane({ pomodoro }: Props) {
         setSize({ width, height });
       }}
     >
-      {backgroundActive && background.image ? (
+      {backgroundUri ? (
         <View
           style={styles.background}
           pointerEvents="none"
@@ -83,7 +85,7 @@ export function TimerPane({ pomodoro }: Props) {
           nativeID="focus-background"
         >
           <Image
-            source={{ uri: background.image }}
+            source={{ uri: backgroundUri }}
             style={styles.backgroundImage}
             resizeMode="cover"
             accessible={false}
@@ -101,7 +103,7 @@ export function TimerPane({ pomodoro }: Props) {
         <View style={styles.header}>
           <View style={styles.side}>
             <View style={[styles.dot, { backgroundColor: accent }]} />
-            <Text style={styles.phaseLabel} numberOfLines={1}>
+            <Text style={[styles.phaseLabel, showBackground && styles.textOnPhoto]} numberOfLines={1}>
               {free ? 'Focus' : PHASES[phase].label}
             </Text>
           </View>
@@ -136,7 +138,7 @@ export function TimerPane({ pomodoro }: Props) {
 
           <View style={[styles.side, styles.sideRight]}>
             {!free ? (
-              <Text style={styles.sessionText} numberOfLines={1}>
+              <Text style={[styles.sessionText, showBackground && styles.textOnPhoto]} numberOfLines={1}>
                 {completed} {completed === 1 ? 'sesión' : 'sesiones'}
               </Text>
             ) : null}
@@ -145,7 +147,11 @@ export function TimerPane({ pomodoro }: Props) {
 
         <View style={styles.center}>
           <Text
-            style={[styles.time, { color: accent, fontSize: timeSize }]}
+            style={[
+              styles.time,
+              { color: accent, fontSize: timeSize },
+              showBackground ? styles.timeOnPhoto : null,
+            ]}
             accessibilityRole="timer"
             accessibilityLabel={
               free ? `Han pasado ${format(shown)}` : `Quedan ${format(shown)}`
@@ -156,7 +162,9 @@ export function TimerPane({ pomodoro }: Props) {
           </Text>
 
           {free ? (
-            <Text style={styles.hint}>Corre hasta que lo detengas</Text>
+            <Text style={[styles.hint, showBackground && styles.textOnPhoto]}>
+              Corre hasta que lo detengas
+            </Text>
           ) : (
             <>
               <View style={styles.track}>
@@ -171,7 +179,7 @@ export function TimerPane({ pomodoro }: Props) {
                 />
               </View>
 
-              <Text style={styles.cycleText}>
+              <Text style={[styles.cycleText, showBackground && styles.textOnPhoto]}>
                 Ciclo {cycle} de {cycleSize}
               </Text>
             </>
@@ -276,12 +284,12 @@ const styles = StyleSheet.create({
   backgroundImage: {
     width: '100%',
     height: '100%',
-    opacity: 0.26,
+    opacity: 0.5,
   },
   backgroundShade: {
     ...StyleSheet.absoluteFill,
     backgroundColor: colors.bg,
-    opacity: 0.18,
+    opacity: 0.1,
   },
   scroll: {
     flex: 1,
@@ -366,6 +374,16 @@ const styles = StyleSheet.create({
     fontWeight: '200',
     fontVariant: ['tabular-nums'],
     letterSpacing: 1,
+  },
+  timeOnPhoto: {
+    textShadowColor: 'rgba(244, 248, 253, 0.9)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
+  },
+  textOnPhoto: {
+    textShadowColor: 'rgba(244, 248, 253, 0.9)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
   },
   hint: {
     color: colors.muted,

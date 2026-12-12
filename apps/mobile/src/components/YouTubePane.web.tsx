@@ -43,7 +43,7 @@ export function YouTubePane() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerHint} numberOfLines={1}>
-          YouTube · tocá 🔊 para el sonido
+          YouTube · con sonido
         </Text>
         <Pressable
           onPress={() => setEditing(true)}
@@ -53,7 +53,7 @@ export function YouTubePane() {
             pressed && styles.secondaryPressed,
           ]}
         >
-          <Text style={styles.headerButtonText}>Cambiar</Text>
+          <Text style={styles.headerButtonText}>Volver</Text>
         </Pressable>
       </View>
 
