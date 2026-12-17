@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   averageValue: {
     color: colors.focus,
     fontSize: 22,
-    fontWeight: '400',
+    fontWeight: '500',
     lineHeight: 24,
     letterSpacing: -0.2,
     fontVariant: ['tabular-nums'],
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   averageUnit: {
     color: colors.muted,
     fontSize: 11,
-    fontWeight: '400',
+    fontWeight: '500',
   },
   total: {
     color: colors.muted,
