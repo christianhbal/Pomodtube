@@ -44,6 +44,7 @@ export function ProfileScreen({ onNavigate }: Props) {
   const [password, setPassword] = useState('');
   const [repeatPassword, setRepeatPassword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [reloadToken, setReloadToken] = useState(0);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -76,7 +77,7 @@ export function ProfileScreen({ onNavigate }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [auth.status, auth.user?.displayName, auth.user?.email]);
+  }, [auth.status, auth.user?.displayName, auth.user?.email, reloadToken]);
 
   if (auth.status === 'anonymous') {
     return <AuthPanel />;
@@ -96,7 +97,15 @@ export function ProfileScreen({ onNavigate }: Props) {
   const avatarSeed = cleanName || mail || name;
 
   const saveProfile = async () => {
-    if (savingProfile || !account) return;
+    if (savingProfile) return;
+
+    if (!account) {
+      setError(
+        'No pude cargar tu perfil. Reiniciá o redeployá el backend y volvé a probar.',
+      );
+      setNotice(null);
+      return;
+    }
 
     const cleanName = displayName.trim();
     const cleanEmail = email.trim().toLowerCase();
@@ -220,7 +229,27 @@ export function ProfileScreen({ onNavigate }: Props) {
         </Pressable>
       </View>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <View style={styles.errorRow}>
+          <Text style={styles.error}>{error}</Text>
+          {!account ? (
+            <Pressable
+              onPress={() => {
+                setError(null);
+                setLoading(true);
+                setReloadToken((value) => value + 1);
+              }}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.retryButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.retryText}>Reintentar</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
       <View style={styles.section}>
@@ -560,10 +589,29 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.78,
   },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   error: {
+    flex: 1,
     color: colors.danger,
     fontSize: 12,
     lineHeight: 17,
+  },
+  retryButton: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.focus,
+    backgroundColor: colors.surface,
+  },
+  retryText: {
+    color: colors.focus,
+    fontSize: 11,
+    fontWeight: '600',
   },
   notice: {
     color: colors.short,

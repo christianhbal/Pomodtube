@@ -343,12 +343,35 @@ function accountFrom(data: { user?: Account } | null, status: number): Account {
   return data.user;
 }
 
+/**
+ * Si el backend es una versión vieja, /v1/account devuelve el 404 genérico de
+ * Fastify ("Not Found"). Eso no significa que la cuenta no exista.
+ */
+function accountErrorCode(
+  response: Response,
+  data: (ApiError & { message?: string }) | null,
+  fallback: string,
+): string {
+  if (
+    response.status === 404 &&
+    data?.error !== 'account_not_found' &&
+    !data?.message?.includes('account_not_found')
+  ) {
+    return 'account_endpoint_missing';
+  }
+
+  return data?.error ?? fallback;
+}
+
 export async function fetchAccount(): Promise<Account> {
   const response = await authedFetch('/v1/account');
   const data = await parseJson<{ user?: Account } & ApiError>(response);
 
   if (!response.ok) {
-    throw new AuthError(data?.error ?? 'request_failed', response.status);
+    throw new AuthError(
+      accountErrorCode(response, data, 'request_failed'),
+      response.status,
+    );
   }
 
   return accountFrom(data, response.status);
@@ -364,7 +387,10 @@ export async function updateAccount(
   const data = await parseJson<{ user?: Account } & ApiError>(response);
 
   if (!response.ok) {
-    throw new AuthError(data?.error ?? 'request_failed', response.status);
+    throw new AuthError(
+      accountErrorCode(response, data, 'request_failed'),
+      response.status,
+    );
   }
 
   return accountFrom(data, response.status);
@@ -375,7 +401,10 @@ export async function deleteAccount(): Promise<void> {
 
   if (!response.ok) {
     const data = await parseJson<ApiError>(response);
-    throw new AuthError(data?.error ?? 'delete_failed', response.status);
+    throw new AuthError(
+      accountErrorCode(response, data, 'delete_failed'),
+      response.status,
+    );
   }
 }
 
@@ -401,10 +430,15 @@ export function authErrorMessage(error: unknown): string {
       return 'No se pudo eliminar la cuenta. Probá de nuevo.';
     case 'account_not_found':
       return 'No encontré tu cuenta. Cerrá sesión y volvé a entrar.';
+    case 'account_endpoint_missing':
+      return 'El servidor todavía no tiene actualizado el perfil. Reiniciá o redeployá el backend y probá de nuevo.';
     case 'network_error':
       return 'No pude conectar con el servidor.';
     case 'unauthorized':
       return 'Tu sesión venció. Iniciá sesión de nuevo.';
+    case 'request_failed':
+    case 'invalid_response':
+      return 'El servidor respondió con un error. Probá de nuevo en un rato.';
     default:
       return 'Algo salió mal. Probá de nuevo.';
   }
