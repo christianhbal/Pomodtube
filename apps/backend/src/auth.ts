@@ -7,7 +7,7 @@ import { supabaseAdmin, supabaseAuth } from './supabase.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
-    user: { id: string; email?: string };
+    user: { id: string; email?: string; displayName?: string };
     accessToken: string;
   }
 }
@@ -34,12 +34,21 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(left, right);
 }
 
+function displayNameOf(user: User): string {
+  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+  return typeof metadata.displayName === 'string' ? metadata.displayName : '';
+}
+
 function authResponse(session: Session, user: User) {
   return {
     accessToken: session.access_token,
     refreshToken: session.refresh_token,
     expiresAt: session.expires_at,
-    user: { id: user.id, email: user.email },
+    user: {
+      id: user.id,
+      email: user.email,
+      displayName: displayNameOf(user),
+    },
   };
 }
 
@@ -66,7 +75,11 @@ export async function requireUser(
     return;
   }
 
-  request.user = { id: data.user.id, email: data.user.email };
+  request.user = {
+    id: data.user.id,
+    email: data.user.email,
+    displayName: displayNameOf(data.user),
+  };
   request.accessToken = token;
 }
 

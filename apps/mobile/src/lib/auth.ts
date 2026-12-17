@@ -48,6 +48,7 @@ export function getApiUrl(): string {
 export type AuthUser = {
   id: string;
   email?: string;
+  displayName?: string;
 };
 
 export type AuthSession = {
@@ -58,6 +59,18 @@ export type AuthSession = {
 };
 
 type ApiError = { error?: string };
+
+export type Account = {
+  id: string;
+  email?: string;
+  displayName: string;
+};
+
+export type AccountChanges = {
+  displayName?: string;
+  email?: string;
+  password?: string;
+};
 
 type RemoteSession = {
   id: string;
@@ -323,6 +336,49 @@ export async function postRemoteSession(
   }
 }
 
+function accountFrom(data: { user?: Account } | null, status: number): Account {
+  if (!data?.user?.id) {
+    throw new AuthError('invalid_response', status);
+  }
+  return data.user;
+}
+
+export async function fetchAccount(): Promise<Account> {
+  const response = await authedFetch('/v1/account');
+  const data = await parseJson<{ user?: Account } & ApiError>(response);
+
+  if (!response.ok) {
+    throw new AuthError(data?.error ?? 'request_failed', response.status);
+  }
+
+  return accountFrom(data, response.status);
+}
+
+export async function updateAccount(
+  changes: AccountChanges,
+): Promise<Account> {
+  const response = await authedFetch('/v1/account', {
+    method: 'PATCH',
+    body: JSON.stringify(changes),
+  });
+  const data = await parseJson<{ user?: Account } & ApiError>(response);
+
+  if (!response.ok) {
+    throw new AuthError(data?.error ?? 'request_failed', response.status);
+  }
+
+  return accountFrom(data, response.status);
+}
+
+export async function deleteAccount(): Promise<void> {
+  const response = await authedFetch('/v1/account', { method: 'DELETE' });
+
+  if (!response.ok) {
+    const data = await parseJson<ApiError>(response);
+    throw new AuthError(data?.error ?? 'delete_failed', response.status);
+  }
+}
+
 export function authErrorMessage(error: unknown): string {
   if (!(error instanceof AuthError)) {
     return 'Algo salió mal. Probá de nuevo.';
@@ -339,6 +395,12 @@ export function authErrorMessage(error: unknown): string {
       return 'Revisá los datos: la contraseña necesita 8 caracteres o más.';
     case 'register_failed':
       return 'No se pudo crear la cuenta. Probá de nuevo.';
+    case 'update_failed':
+      return 'No se pudieron guardar los cambios. Probá de nuevo.';
+    case 'delete_failed':
+      return 'No se pudo eliminar la cuenta. Probá de nuevo.';
+    case 'account_not_found':
+      return 'No encontré tu cuenta. Cerrá sesión y volvé a entrar.';
     case 'network_error':
       return 'No pude conectar con el servidor.';
     case 'unauthorized':

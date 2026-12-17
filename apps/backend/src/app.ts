@@ -3,6 +3,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { corsOrigins, env } from './env.js';
+import { accountRoutes } from './account.js';
 import { authRoutes } from './auth.js';
 import { focusBackgroundRoutes } from './backgrounds.js';
 import { configRoutes } from './config.js';
@@ -95,6 +96,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(healthRoutes);
   await app.register(configRoutes, { prefix: '/v1' });
   await app.register(authRoutes, { prefix: '/v1/auth' });
+  await app.register(accountRoutes, { prefix: '/v1' });
   await app.register(sessionRoutes, { prefix: '/v1' });
   await app.register(goalRoutes, { prefix: '/v1' });
   await app.register(focusBackgroundRoutes, { prefix: '/v1' });

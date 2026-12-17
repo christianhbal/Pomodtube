@@ -1,41 +1,48 @@
-# Foco
+# Focora
 
-Pomodoro con video de YouTube en pantalla dividida. Monorepo TypeScript con
-frontend y backend separados.
+Pomodoro con video de YouTube, lluvia y estadísticas en una app con pestañas
+laterales. Monorepo TypeScript con frontend y backend separados.
 
 ```
 .
 ├── apps/
 │   ├── mobile/          # App Expo (iOS, Android, web) — frontend
-│   │   ├── App.tsx      # Login, video + stats a la izquierda, foco a la derecha
+│   │   ├── App.tsx      # Navegación por pestañas + timer compartido
 │   │   ├── middleware.ts # Basic Auth para el deploy web en Vercel
 │   │   ├── vercel.json   # Build web + headers de seguridad
 │   │   └── src/
 │   │       ├── components/
-│   │       │   ├── AccountBar.tsx       # Email + salir
-│   │       │   ├── AuthPanel.tsx        # Login / registro
-│   │       │   ├── AuthProvider.tsx     # Sesión + sincronización
-│   │       │   ├── YouTubePane.tsx      # WebView nativo
-│   │       │   ├── YouTubePane.web.tsx  # iframe para la build web
-│   │       │   ├── YouTubePicker.tsx    # Pegar link o ID de YouTube
-│   │       │   ├── SuggestionsRail.tsx  # Sugerencias del mismo canal
-│   │       │   ├── StatsPane.tsx        # Contenedor de estadísticas
-│   │       │   ├── WeeklyStats.tsx      # Barras + promedio diario destacado
-│   │       │   ├── GoalsPanel.tsx       # Objetivos marcables
+│   │       │   ├── NavRail.tsx           # Pestañas laterales (Main, Focus, Stats, Perfil)
+│   │       │   ├── BrandLogo.tsx         # Símbolo + nombre Focora
+│   │       │   ├── HomeScreen.tsx        # Main con imágenes de lluvia rotativas
+│   │       │   ├── FocusScreen.tsx       # Complete Focus (layout actual)
+│   │       │   ├── StatsScreen.tsx       # Pestaña de estadísticas
+│   │       │   ├── ProfileScreen.tsx     # Editar cuenta y eliminar cuenta
+│   │       │   ├── AuthPanel.tsx         # Login / registro
+│   │       │   ├── AuthProvider.tsx      # Sesión + sincronización
+│   │       │   ├── YouTubePane.tsx       # WebView nativo
+│   │       │   ├── YouTubePane.web.tsx   # iframe para la build web
+│   │       │   ├── YouTubePicker.tsx     # Pegar link o ID de YouTube
+│   │       │   ├── SuggestionsRail.tsx   # Sugerencias del mismo canal
+│   │       │   ├── StatsPane.tsx         # Contenedor de estadísticas
+│   │       │   ├── WeeklyStats.tsx       # Barras + promedio diario destacado
+│   │       │   ├── GoalsPanel.tsx        # Objetivos marcables
 │   │       │   └── TimerPane.tsx
 │   │       ├── hooks/
-│   │       │   ├── usePomodoro.ts       # Motor del timer (timestamp)
+│   │       │   ├── usePomodoro.ts        # Motor del timer (timestamp)
 │   │       │   ├── useFocusBackground.ts
 │   │       │   └── useWeeklyStats.ts
 │   │       ├── lib/
-│   │       │   ├── auth.ts              # Cliente de auth + tokens
-│   │       │   ├── youtube.ts           # Parseo y validación de URLs
+│   │       │   ├── auth.ts               # Cliente de auth, perfil y tokens
+│   │       │   ├── youtube.ts            # Parseo y validación de URLs
 │   │       │   ├── youtubeSuggestions.ts # Backend + historial / lista curada
-│   │       │   ├── focusBackground.ts   # Fondo sincronizado por cuenta
-│   │       │   └── sessionHistory.ts    # Historial local/caché + estadísticas
+│   │       │   ├── focusBackground.ts    # Fondo sincronizado por cuenta
+│   │       │   └── sessionHistory.ts     # Historial local/caché + estadísticas
 │   │       └── theme.ts
+│   │   └── assets/rain/                  # 3 escenas PNG de lluvia para Main
 │   └── backend/         # Fastify + TypeScript — backend
 │       ├── src/
+│       │   ├── account.ts   # GET/PATCH/DELETE /v1/account
 │       │   ├── app.ts       # Plugins, CORS, errores
 │       │   ├── auth.ts      # Registro/login, JWT y middleware
 │       │   ├── backgrounds.ts # Fondo de foco por usuario
@@ -52,6 +59,7 @@ frontend y backend separados.
 │       │   ├── userMetadata.ts # Respaldo en metadatos si falta SQL
 │       │   └── supabase.ts  # Clientes auth/admin/user
 │       └── .env.example
+├── brand/               # Logo Focora en SVG y PNG (símbolo + nombre)
 ├── supabase-migration.sql # SQL para Supabase (fondos, goals, caché YouTube)
 ├── package.json         # Workspaces npm
 └── .gitignore
@@ -89,11 +97,40 @@ En la web local funciona con `127.0.0.1`. Para el celular, usá la URL pública
 del backend deployado (Render/Fly/Railway): `127.0.0.1` en el teléfono apunta
 al teléfono, no a la PC.
 
-## Login
+## Login y pestañas
 
-El timer funciona sin cuenta. **YouTube y las estadísticas requieren iniciar
-sesión**; si no hay sesión, la columna izquierda muestra el panel de acceso.
+El timer funciona sin cuenta. **YouTube, las estadísticas y el perfil requieren
+iniciar sesión**; si no hay sesión, esas pestañas muestran el panel de acceso.
 El registro pide el `SIGNUP_CODE` configurado en el backend.
+
+La barra lateral izquierda tiene cuatro pestañas:
+
+- **Main**: portada con tres escenas de lluvia que rotan solas y accesos a
+  Complete Focus y Estadísticas.
+- **Complete Focus**: el layout de trabajo de siempre (video, sugerencias,
+  estadísticas, objetivos y timer). El timer sigue corriendo al cambiar de
+  pestaña.
+- **Estadísticas**: la vista completa de promedios y minutos de foco.
+- **Perfil**: datos de la cuenta y eliminación.
+
+### Perfil y cuenta
+
+En **Perfil** se pueden cambiar los valores editables de la cuenta:
+
+- Nombre para mostrar (se guarda en `user_metadata.displayName`).
+- Email de acceso (se actualiza confirmado; el próximo login usa el nuevo).
+- Contraseña nueva (mínimo 8 caracteres).
+
+También se puede **eliminar la cuenta** con confirmación en dos pasos. Se borra
+el usuario de Supabase Auth y, por las relaciones `on delete cascade`, sus
+sesiones, objetivos, fondo e historial de YouTube. No requiere SQL nuevo.
+
+### Marca
+
+El logo de Focora (anillo de enfoque con play y punto verde azulado) está en
+`brand/focora-logo.svg` / `.png`, `brand/focora-icon.svg` / `.png` y en los
+iconos de la app (`apps/mobile/assets/icon.png` y `favicon.png`). El componente
+`BrandLogo.tsx` dibuja el mismo símbolo en la interfaz.
 
 ## Sugerencias de YouTube (sin buscador)
 
@@ -233,6 +270,9 @@ En Render/Fly/Railway usá `HOST=0.0.0.0` y agregá la URL de la web a
 | `POST` | `/v1/auth/login` | No | Devuelve JWT + refresh token |
 | `POST` | `/v1/auth/refresh` | No | Renueva el JWT |
 | `GET` | `/v1/auth/me` | JWT | Usuario actual |
+| `GET` | `/v1/account` | JWT | Datos de la cuenta (`email`, `displayName`) |
+| `PATCH` | `/v1/account` | JWT | Cambia nombre, email o contraseña |
+| `DELETE` | `/v1/account` | JWT | Elimina la cuenta y sus datos en cascada |
 | `GET` | `/v1/sessions` | JWT | Últimas sesiones del usuario |
 | `POST` | `/v1/sessions` | JWT | Registra una sesión |
 | `GET` | `/v1/goals` | JWT | Objetivos y parciales del usuario |
@@ -341,6 +381,7 @@ El navegador les va a pedir esos datos una vez. No necesitan cuenta de Vercel.
 | Timing attacks en el código de invitación | `timingSafeEqual` |
 | Acceso a datos de otro usuario | RLS en Postgres + JWT validado en el backend |
 | Escalada con `service_role` | Solo backend; nunca en la app |
+| Eliminación de cuenta | Requiere JWT propio + confirmación explícita en la UI; borra en cascada |
 | Payloads gigantes | `bodyLimit` de 16 KB |
 | Conexiones colgadas | `connectionTimeout` y `requestTimeout` |
 

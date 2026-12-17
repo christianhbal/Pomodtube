@@ -8,6 +8,7 @@ import {
 } from 'react';
 import {
   clearStoredSession,
+  deleteAccount as deleteRemoteAccount,
   fetchRemoteSessions,
   getStoredSession,
   isExpiring,
@@ -17,6 +18,9 @@ import {
   registerWithInvite,
   saveSession,
   setUnauthorizedHandler,
+  updateAccount as updateRemoteAccount,
+  type Account,
+  type AccountChanges,
   type AuthSession,
   type AuthUser,
 } from '../lib/auth';
@@ -42,6 +46,8 @@ type AuthContextValue = {
   ) => Promise<void>;
   logout: () => Promise<void>;
   syncSession: (session: StudySession) => Promise<void>;
+  updateAccount: (changes: AccountChanges) => Promise<Account>;
+  deleteAccount: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -168,6 +174,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const updateAccount = useCallback(
+    async (changes: AccountChanges): Promise<Account> => {
+      const account = await updateRemoteAccount(changes);
+
+      setSession((current) => {
+        if (!current) return current;
+
+        const next: AuthSession = {
+          ...current,
+          user: {
+            ...current.user,
+            email: account.email ?? current.user.email,
+            displayName: account.displayName || current.user.displayName,
+          },
+        };
+        void saveSession(next);
+        return next;
+      });
+
+      return account;
+    },
+    [],
+  );
+
+  const deleteAccount = useCallback(async () => {
+    await deleteRemoteAccount();
+    await logout();
+  }, [logout]);
+
   const value: AuthContextValue = {
     status,
     user: session?.user ?? null,
@@ -175,6 +210,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     register,
     logout,
     syncSession,
+    updateAccount,
+    deleteAccount,
   };
 
   return (
