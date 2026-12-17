@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useFocusBackground } from '../hooks/useFocusBackground';
+import type { FocusBackground } from '../hooks/useFocusBackground';
 import { PHASES, type PomodoroApi } from '../hooks/usePomodoro';
 import { colors, radius } from '../theme';
 import { FocusBackgroundControl } from './FocusBackgroundControl';
@@ -18,11 +18,20 @@ function format(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-type Props = { pomodoro: PomodoroApi };
+type Props = {
+  pomodoro: PomodoroApi;
+  background: FocusBackground;
+  showBackground: boolean;
+  paneBackground: boolean;
+};
 
-export function TimerPane({ pomodoro }: Props) {
+export function TimerPane({
+  pomodoro,
+  background,
+  showBackground,
+  paneBackground,
+}: Props) {
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const background = useFocusBackground();
 
   const {
     mode,
@@ -44,14 +53,6 @@ export function TimerPane({ pomodoro }: Props) {
   const accent = free ? colors.long : colors[phase];
   const shown = free ? tryhard.elapsed : remaining;
   const idle = free && !tryhard.running && tryhard.elapsed === 0;
-
-  // La foto acompaña solo una sesión de foco ya iniciada. En Focus se ve
-  // mientras corre: al pausar se oculta. En Pomodoro también se ve en pausa.
-  const backgroundActive = free
-    ? tryhard.running
-    : phase === 'focus' && (running || progress > 0);
-  const backgroundUri = backgroundActive ? background.image : null;
-  const showBackground = Boolean(backgroundUri);
 
   // El tiempo ocupa el panel completo: crece con el espacio disponible.
   const timeSize =
@@ -77,7 +78,7 @@ export function TimerPane({ pomodoro }: Props) {
         setSize({ width, height });
       }}
     >
-      {backgroundUri ? (
+      {paneBackground && background.image ? (
         <View
           style={styles.background}
           pointerEvents="none"
@@ -85,7 +86,7 @@ export function TimerPane({ pomodoro }: Props) {
           nativeID="focus-background"
         >
           <Image
-            source={{ uri: backgroundUri }}
+            source={{ uri: background.image }}
             style={styles.backgroundImage}
             resizeMode="cover"
             accessible={false}
@@ -275,7 +276,7 @@ export function TimerPane({ pomodoro }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   background: {
     ...StyleSheet.absoluteFill,

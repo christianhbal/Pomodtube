@@ -174,7 +174,7 @@ export function AuthPanel() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     flexGrow: 1,

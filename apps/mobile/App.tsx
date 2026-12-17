@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import {
   ActivityIndicator,
+  Image,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -16,10 +17,15 @@ import { ServerWakeOverlay } from './src/components/ServerWakeOverlay';
 import { StatsPane } from './src/components/StatsPane';
 import { TimerPane } from './src/components/TimerPane';
 import { YouTubePane } from './src/components/YouTubePane';
+import { useFocusBackground } from './src/hooks/useFocusBackground';
 import { usePomodoro } from './src/hooks/usePomodoro';
 import { colors } from './src/theme';
 
 const KEEP_AWAKE_TAG = 'pomodoro-running';
+
+// [REVERTIBLE] La foto de foco ocupa toda la página de fondo.
+// Poné false para volver a mostrarla solo dentro del panel del timer.
+const FULL_PAGE_FOCUS_BACKGROUND = true;
 
 function Main() {
   const auth = useAuth();
@@ -27,9 +33,18 @@ function Main() {
     onSessionCompleted:
       auth.status === 'authenticated' ? auth.syncSession : undefined,
   });
+  const background = useFocusBackground();
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
   const timerRunning = pomodoro.running || pomodoro.tryhard.running;
+  const backgroundActive =
+    pomodoro.mode === 'tryhard'
+      ? pomodoro.tryhard.running
+      : pomodoro.phase === 'focus' &&
+        (pomodoro.running || pomodoro.progress > 0);
+  const showBackground = backgroundActive && Boolean(background.image);
+  const pageBackgroundUri =
+    showBackground && FULL_PAGE_FOCUS_BACKGROUND ? background.image : null;
 
   // La pantalla no se apaga mientras corre una sesión.
   useEffect(() => {
@@ -42,10 +57,28 @@ function Main() {
   }, [timerRunning]);
 
   return (
-    <SafeAreaView
-      style={styles.safe}
-      edges={['top', 'bottom', 'left', 'right']}
-    >
+    <View style={styles.mainRoot}>
+      {pageBackgroundUri ? (
+        <View
+          style={styles.pageBackground}
+          pointerEvents="none"
+          accessible={false}
+          nativeID="focus-background"
+        >
+          <Image
+            source={{ uri: pageBackgroundUri }}
+            style={styles.pageBackgroundImage}
+            resizeMode="cover"
+            accessible={false}
+          />
+          <View style={styles.pageBackgroundShade} />
+        </View>
+      ) : null}
+
+      <SafeAreaView
+        style={styles.safe}
+        edges={['top', 'bottom', 'left', 'right']}
+      >
       <View
         style={[
           styles.split,
@@ -110,11 +143,19 @@ function Main() {
           ) : null}
 
           <View style={styles.timerArea}>
-            <TimerPane pomodoro={pomodoro} />
+            <TimerPane
+              pomodoro={pomodoro}
+              background={background}
+              showBackground={showBackground}
+              paneBackground={
+                showBackground && !FULL_PAGE_FOCUS_BACKGROUND
+              }
+            />
           </View>
         </View>
       </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -137,6 +178,23 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
   },
+  mainRoot: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  pageBackground: {
+    ...StyleSheet.absoluteFill,
+  },
+  pageBackgroundImage: {
+    width: '100%',
+    height: '100%',
+    opacity: 0.5,
+  },
+  pageBackgroundShade: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: colors.bg,
+    opacity: 0.1,
+  },
   safe: {
     flex: 1,
   },
@@ -146,12 +204,10 @@ const styles = StyleSheet.create({
   leftColumn: {
     flex: 0.45,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
   },
   topSection: {
     flex: 0.4,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
   },
   loading: {
     flex: 1,
@@ -180,12 +236,10 @@ const styles = StyleSheet.create({
   timerPaneLandscape: {
     flex: 0.55,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
   },
   timerPanePortrait: {
     flex: 0.6,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
   },
   goalsLandscape: {
     flex: 0.34,
