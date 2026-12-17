@@ -45,10 +45,14 @@ export function WeeklyStats({
   const maxHours = Math.max(1, Math.ceil(maxMinutes / 60));
   const hours = Array.from({ length: maxHours + 1 }, (_, index) => maxHours - index);
 
-  // Promedio del mes: total de foco dividido por los días corridos desde el
-  // día 1 hasta hoy (inclusive).
-  const elapsedDays = Math.max(1, new Date().getDate());
-  const averageMinutes = isMonth ? Math.round(totalMinutes / elapsedDays) : 0;
+  // Promedio diario: total del período dividido por los días corridos desde
+  // el inicio (lunes en semana; día 1 en mes) hasta hoy, inclusive.
+  const now = new Date();
+  const elapsedDays = isMonth
+    ? Math.max(1, now.getDate())
+    : Math.max(1, ((now.getDay() + 6) % 7) + 1);
+  const averageMinutes = Math.round(totalMinutes / elapsedDays);
+  const totalLabel = isMonth ? 'Total mes' : 'Total semana';
 
   // Etiquetas cada 1 h, salvo que no quepan: ahí se saltan horas.
   const step = Math.max(
@@ -91,12 +95,15 @@ export function WeeklyStats({
         </View>
 
         <View style={styles.summary}>
-          <Text style={styles.total}>{formatMinutes(totalMinutes)}</Text>
-          {isMonth ? (
-            <Text style={styles.average}>
-              Prom. {formatMinutes(averageMinutes)}/día
+          <View style={styles.averageRow}>
+            <Text style={styles.averageValue}>
+              {formatMinutes(averageMinutes)}
             </Text>
-          ) : null}
+            <Text style={styles.averageUnit}>/día</Text>
+          </View>
+          <Text style={styles.total}>
+            {totalLabel}: {formatMinutes(totalMinutes)}
+          </Text>
         </View>
       </View>
 
@@ -225,16 +232,28 @@ const styles = StyleSheet.create({
   summary: {
     alignItems: 'flex-end',
   },
-  total: {
+  averageRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 3,
+  },
+  averageValue: {
     color: colors.focus,
-    fontSize: 13,
+    fontSize: 21,
+    fontWeight: '800',
+    lineHeight: 23,
+    fontVariant: ['tabular-nums'],
+  },
+  averageUnit: {
+    color: colors.focus,
+    fontSize: 11,
     fontWeight: '700',
   },
-  average: {
+  total: {
     color: colors.muted,
-    fontSize: 10,
+    fontSize: 9.5,
     fontWeight: '600',
-    lineHeight: 13,
+    lineHeight: 12,
   },
   chart: {
     flex: 1,
