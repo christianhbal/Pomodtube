@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -11,6 +11,7 @@ import {
   createGoal,
   deleteGoal,
   fetchGoals,
+  setGoalDone,
   type Goal,
   type GoalKind,
 } from '../lib/goals';
@@ -38,6 +39,7 @@ export function GoalsPanel() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const pendingToggle = useRef(new Set<string>());
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +97,37 @@ export function GoalsPanel() {
     [goals],
   );
 
+  const toggle = useCallback(async (goal: Goal) => {
+    if (pendingToggle.current.has(goal.id)) return;
+    pendingToggle.current.add(goal.id);
+
+    const nextDone = !goal.done;
+    setError(null);
+    setGoals((current) =>
+      current.map((item) =>
+        item.id === goal.id ? { ...item, done: nextDone } : item,
+      ),
+    );
+
+    try {
+      const updated = await setGoalDone(goal.id, nextDone);
+      setGoals((current) =>
+        current.map((item) =>
+          item.id === goal.id ? { ...item, done: updated.done } : item,
+        ),
+      );
+    } catch {
+      setGoals((current) =>
+        current.map((item) =>
+          item.id === goal.id ? { ...item, done: goal.done } : item,
+        ),
+      );
+      setError('No pude actualizar. Probá de nuevo.');
+    } finally {
+      pendingToggle.current.delete(goal.id);
+    }
+  }, []);
+
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
@@ -148,7 +181,31 @@ export function GoalsPanel() {
                   </Text>
                 ) : (
                   items.map((goal) => (
-                    <View key={goal.id} style={styles.item}>
+                    <View
+                      key={goal.id}
+                      style={[styles.item, goal.done && styles.itemDone]}
+                    >
+                      <Pressable
+                        onPress={() => toggle(goal)}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: goal.done }}
+                        accessibilityLabel={
+                          goal.done
+                            ? `Desmarcar ${goal.title}`
+                            : `Marcar ${goal.title}`
+                        }
+                        hitSlop={6}
+                        style={({ pressed }) => [
+                          styles.check,
+                          goal.done && styles.checkDone,
+                          pressed && styles.checkPressed,
+                        ]}
+                      >
+                        {goal.done ? (
+                          <Text style={styles.checkMark}>✓</Text>
+                        ) : null}
+                      </Pressable>
+
                       {goal.title.includes('|') ? (
                         <View style={styles.columnsRow}>
                           {goal.title.split('|').map((part, idx) => (
@@ -157,6 +214,7 @@ export function GoalsPanel() {
                               numberOfLines={1}
                               style={[
                                 styles.columnText,
+                                goal.done && styles.itemTextDone,
                                 idx === 0 && styles.colLeft,
                                 idx === 1 && styles.colCenter,
                                 idx === 2 && styles.colRight,
@@ -167,7 +225,13 @@ export function GoalsPanel() {
                           ))}
                         </View>
                       ) : (
-                        <Text style={styles.itemText} numberOfLines={2}>
+                        <Text
+                          style={[
+                            styles.itemText,
+                            goal.done && styles.itemTextDone,
+                          ]}
+                          numberOfLines={2}
+                        >
                           {goal.title}
                         </Text>
                       )}
@@ -276,18 +340,48 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     backgroundColor: colors.bg,
     borderRadius: radius.sm,
-    paddingLeft: 8,
+    paddingLeft: 5,
     paddingRight: 4,
     paddingVertical: 2,
+  },
+  itemDone: {
+    opacity: 0.78,
+  },
+  check: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  checkDone: {
+    backgroundColor: colors.short,
+    borderColor: colors.short,
+  },
+  checkPressed: {
+    opacity: 0.7,
+  },
+  checkMark: {
+    color: colors.onAccent,
+    fontSize: 10,
+    fontWeight: '800',
+    lineHeight: 12,
   },
   itemText: {
     flex: 1,
     color: colors.text,
     fontSize: 11,
     lineHeight: 14,
+  },
+  itemTextDone: {
+    color: colors.muted,
+    textDecorationLine: 'line-through',
   },
   // --- NUEVOS ESTILOS PARA LAS 3 COLUMNAS ---
   columnsRow: {

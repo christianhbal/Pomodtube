@@ -17,23 +17,28 @@ frontend y backend separados.
 │   │       │   ├── AuthProvider.tsx     # Sesión + sincronización
 │   │       │   ├── YouTubePane.tsx      # WebView nativo
 │   │       │   ├── YouTubePane.web.tsx  # iframe para la build web
-│   │       │   ├── YouTubePicker.tsx    # Buscador / link
+│   │       │   ├── YouTubePicker.tsx    # Pegar link o ID de YouTube
+│   │       │   ├── SuggestionsRail.tsx  # Sugerencias del mismo canal
 │   │       │   ├── StatsPane.tsx        # Contenedor de estadísticas
-│   │       │   ├── WeeklyStats.tsx      # Barras de la semana
+│   │       │   ├── WeeklyStats.tsx      # Barras + promedio mensual
+│   │       │   ├── GoalsPanel.tsx       # Objetivos marcables
 │   │       │   └── TimerPane.tsx
 │   │       ├── hooks/
 │   │       │   ├── usePomodoro.ts       # Motor del timer (timestamp)
+│   │       │   ├── useFocusBackground.ts
 │   │       │   └── useWeeklyStats.ts
 │   │       ├── lib/
 │   │       │   ├── auth.ts              # Cliente de auth + tokens
 │   │       │   ├── youtube.ts           # Parseo y validación de URLs
-│   │       │   ├── youtubeSearch.ts     # YouTube Data API v3
+│   │       │   ├── youtubeSuggestions.ts # Fetch al backend + lista curada
+│   │       │   ├── focusBackground.ts   # Fondo sincronizado por cuenta
 │   │       │   └── sessionHistory.ts    # Historial local/caché + estadísticas
 │   │       └── theme.ts
 │   └── backend/         # Fastify + TypeScript — backend
 │       ├── src/
 │       │   ├── app.ts       # Plugins, CORS, errores
 │       │   ├── auth.ts      # Registro/login, JWT y middleware
+│       │   ├── backgrounds.ts # Fondo de foco por usuario
 │       │   ├── config.ts    # GET /v1/config
 │       │   ├── env.ts       # Validación de configuración (Zod)
 │       │   ├── health.ts    # GET /health
@@ -41,8 +46,11 @@ frontend y backend separados.
 │       │   ├── load-env.ts  # Carga .env
 │       │   ├── session.ts   # Esquema de sesión (Zod)
 │       │   ├── sessions.ts  # GET/POST /v1/sessions
+│       │   ├── goals.ts     # Objetivos + marcar hecho
+│       │   ├── youtube.ts   # Sugerencias cacheadas (YouTube API)
 │       │   └── supabase.ts  # Clientes auth/admin/user
 │       └── .env.example
+├── supabase-migration.sql # SQL para Supabase (fondos, goals, caché YouTube)
 ├── package.json         # Workspaces npm
 └── .gitignore
 ```
@@ -85,33 +93,50 @@ El timer funciona sin cuenta. **YouTube y las estadísticas requieren iniciar
 sesión**; si no hay sesión, la columna izquierda muestra el panel de acceso.
 El registro pide el `SIGNUP_CODE` configurado en el backend.
 
-## Buscador de YouTube (opcional)
+## Sugerencias de YouTube (sin buscador)
 
-El buscador por nombre usa la **YouTube Data API v3** y necesita una API key
-gratuita. Sin key, la app sigue funcionando: se puede pegar una URL o un ID.
+La app ya no tiene buscador: se pega una URL/ID y al costado (o abajo en
+pantallas angostas) aparece una lista de videos **del mismo canal** del que se
+está reproduciendo. Al tocar una sugerencia cambia el video.
 
-1. Entrá a https://console.cloud.google.com/apis/credentials
-2. Creá un proyecto (o elegí uno existente).
-3. Habilitá **YouTube Data API v3**.
-4. Creá una **API key** y copiala.
-5. Creá `apps/mobile/.env`:
+El backend pide al video actual su canal y la playlist de subidas
+(`videos.list` + `channels.list` + `playlistItems.list` = 3 unidades), y
+cachea el resultado 7 días en Supabase. No usa `search.list` (100 unidades por
+llamada). Sin key o si el backend falla, la app muestra una lista curada local.
+
+1. Creá una API key en https://console.cloud.google.com/apis/credentials
+2. Habilitá **YouTube Data API v3**.
+3. En `apps/backend/.env` agregá:
 
    ```bash
-   EXPO_PUBLIC_YOUTUBE_API_KEY=tu_key
+   YOUTUBE_API_KEY=tu_key
    ```
 
-6. Reiniciá Expo (`Ctrl+C` y de nuevo `npm run mobile`).
+4. En el hosting del backend (Render/Fly/Railway) cargá la misma variable.
+5. Sacá `EXPO_PUBLIC_YOUTUBE_API_KEY` de `apps/mobile/.env` y de Vercel: la key
+   **no** va en el cliente.
+6. Corré `supabase-migration.sql` en el SQL Editor de Supabase (crea la caché
+   `youtube_related_cache` y lo necesario para fondos y objetivos).
 
-La key viaja en el bundle (`EXPO_PUBLIC_*` es público), así que no es un
-secreto de backend: restringila a **YouTube Data API v3** y, cuando compiles
-el APK, al paquete de Android. La cuota gratuita alcanza para ~100 búsquedas
-por día.
+## Fondo de foco
+
+La foto se elige desde el panel del timer (web) y se guarda en Supabase por
+usuario (`focus_backgrounds`), con caché local en cada dispositivo. Por eso
+aparece también al iniciar sesión en otra máquina. Requiere correr
+`supabase-migration.sql` una vez.
+
+El último cambio hizo que la foto ocupe **toda la página** de fondo. Queda en un
+commit separado y marcado como `[REVERTIBLE]`, además de la constante
+`FULL_PAGE_FOCUS_BACKGROUND` en `apps/mobile/App.tsx`: ponela en `false` o
+revertí ese commit si preferís el fondo solo dentro del panel del timer.
 
 ## Estadísticas semanales
 
 Cada fase completada se guarda en el dispositivo y, si hay sesión, se sube a
 Supabase. Al iniciar sesión se baja el historial remoto y se une con el local.
-La tarjeta **Esta semana** muestra los minutos de foco de lunes a domingo.
+La tarjeta **Esta semana** muestra los minutos de foco de lunes a domingo. En
+la vista **Mes** muestra el total y el **promedio por día** desde el día 1 del
+mes hasta hoy.
 
 ## Correr el backend
 
@@ -170,6 +195,9 @@ para crear usuarios.
    grant select, insert, update, delete on public.sessions to authenticated;
    ```
 
+   Después corré también `supabase-migration.sql` (raíz del repo): crea/ajusta
+   `focus_backgrounds`, agrega `done` a `goals` y crea la caché de YouTube.
+
 5. En **Authentication → Providers → Email**, desactivá
    **"Allow new users to sign up"**. El registro de la app usa la
    `service_role` y el código `SIGNUP_CODE`; nadie puede registrarse directo
@@ -196,6 +224,14 @@ En Render/Fly/Railway usá `HOST=0.0.0.0` y agregá la URL de la web a
 | `GET` | `/v1/auth/me` | JWT | Usuario actual |
 | `GET` | `/v1/sessions` | JWT | Últimas sesiones del usuario |
 | `POST` | `/v1/sessions` | JWT | Registra una sesión |
+| `GET` | `/v1/goals` | JWT | Objetivos y parciales del usuario |
+| `POST` | `/v1/goals` | JWT | Crea un objetivo o parcial |
+| `PATCH` | `/v1/goals/:id` | JWT | Marca/desmarca como hecho (`done`) |
+| `DELETE` | `/v1/goals/:id` | JWT | Borra un objetivo o parcial |
+| `GET` | `/v1/focus-background` | JWT | Fondo de foco guardado |
+| `POST` | `/v1/focus-background` | JWT | Guarda el fondo de foco |
+| `DELETE` | `/v1/focus-background` | JWT | Quita el fondo de foco |
+| `GET` | `/v1/youtube/related/:videoId` | JWT | Sugerencias del canal (cacheadas) |
 
 ```bash
 # Login: copiá accessToken de la respuesta
@@ -246,9 +282,9 @@ npm run build:web -w @foco/mobile
 4. En **Environment Variables** agregá:
    - `APP_USER` → el usuario que vas a compartir
    - `APP_PASSWORD` → una contraseña larga
-   - `EXPO_PUBLIC_YOUTUBE_API_KEY` → tu key de YouTube
    - `EXPO_PUBLIC_API_URL` → la URL pública del backend
-5. Deploy. En el backend, agregá la URL de Vercel a `CORS_ORIGINS`.
+5. Deploy. En el backend, agregá la URL de Vercel a `CORS_ORIGINS` y cargá
+   `YOUTUBE_API_KEY` (junto con las variables de Supabase, si no estaban).
 
 La web queda protegida por Basic Auth. Sin credenciales, Vercel responde
 `401`; si faltan `APP_USER` o `APP_PASSWORD`, responde `500` (fail closed).
@@ -265,10 +301,9 @@ El navegador les va a pedir esos datos una vez. No necesitan cuenta de Vercel.
 
 ### Notas
 
-- La key de YouTube viaja en el bundle web: quien tenga acceso puede verla.
-  Dejala restringida a **YouTube Data API v3**.
 - Las estadísticas se guardan en Supabase por usuario (RLS). La app se conecta
   al backend en el próximo paso.
+- La key de YouTube ya no viaja en el bundle web: vive solo en el backend.
 - Si cambiás `APP_USER` o `APP_PASSWORD`, hacé un redeploy para que tome los
   valores nuevos.
 
@@ -281,7 +316,7 @@ El navegador les va a pedir esos datos una vez. No necesitan cuenta de Vercel.
 | Riesgo | Mitigación |
 |---|---|
 | Fuga de secretos | `.env` ignorado por git; `.env.example` sin valores reales |
-| Abuso de la API key de YouTube | Key restringida a YouTube Data API v3 y al paquete de la app; solo permite búsquedas y tiene cuota |
+| Abuso de la API key de YouTube | Key solo en el backend, endpoint con auth + rate limit, caché 7 días y costo de 3 unidades por video |
 | API expuesta a la red | Bind por defecto a `127.0.0.1`, no `0.0.0.0` |
 | CORS abierto | Allowlist explícita; sin `*` y sin credenciales |
 | Fuerza bruta / abuso | Rate limit global (100/min) y auth (5-20/min) |
@@ -313,13 +348,12 @@ El navegador les va a pedir esos datos una vez. No necesitan cuenta de Vercel.
 ### Reglas para el frontend
 
 - **Nunca** poner secretos en la app: todo lo que va al bundle es público
-  (`EXPO_PUBLIC_*` incluido). La única excepción es la API key de YouTube: es
-  una credencial de solo búsqueda, limitada por cuota, y debe ir restringida a
-  YouTube Data API v3.
+  (`EXPO_PUBLIC_*` incluido). La key de YouTube vive solo en el backend
+  (`apps/backend/.env`).
 - Tokens de usuario: `expo-secure-store` en nativo; en web, `localStorage`.
   Nunca en `AsyncStorage`.
-- `AsyncStorage` solo guarda preferencias no sensibles (el ID del video) y el
-  historial de estudio local/caché.
+- `AsyncStorage` solo guarda preferencias no sensibles (el ID del video, el
+  fondo de foco cacheado) y el historial de estudio local/caché.
 
 ### Nota legal
 

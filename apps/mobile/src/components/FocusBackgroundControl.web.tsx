@@ -11,7 +11,10 @@ import type { FocusBackgroundControlProps } from './FocusBackgroundControl.types
 
 const MAX_SIDE = 1600;
 const JPEG_QUALITY = 0.82;
-const PROCESS_ERROR = 'No pude procesar esa imagen. Probá con otra.';
+const MAX_DATA_URL_LENGTH = 850_000;
+const MIN_SIDE = 900;
+const MIN_QUALITY = 0.55;
+const PROCESS_ERROR = 'No pude procesar esa imagen. Probá con una más liviana.';
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -32,8 +35,8 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Achica y comprime la foto antes de guardarla: así entra en el
- * almacenamiento del navegador y no queda una imagen enorme en memoria.
+ * Achica y comprime la foto antes de guardarla. Si el JPEG sigue siendo muy
+ * grande para Supabase, baja la calidad y después el tamaño.
  */
 async function prepareImage(file: File): Promise<string> {
   if (file.type && !file.type.startsWith('image/')) {
@@ -42,9 +45,40 @@ async function prepareImage(file: File): Promise<string> {
 
   const original = await readAsDataUrl(file);
   const image = await loadImage(original);
-  if (!image.width || !image.height) return original;
+  if (!image.width || !image.height) throw new Error('image_failed');
 
-  const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
+  let maxSide = MAX_SIDE;
+  let quality = JPEG_QUALITY;
+  let dataUrl = renderJpeg(image, maxSide, quality);
+
+  while (
+    dataUrl.length > MAX_DATA_URL_LENGTH &&
+    (quality > MIN_QUALITY || maxSide > MIN_SIDE)
+  ) {
+    if (quality > MIN_QUALITY) {
+      quality = Math.max(MIN_QUALITY, quality - 0.06);
+    } else {
+      maxSide = Math.max(MIN_SIDE, Math.round(maxSide * 0.85));
+    }
+    dataUrl = renderJpeg(image, maxSide, quality);
+  }
+
+  if (
+    !dataUrl.startsWith('data:image/') ||
+    dataUrl.length > MAX_DATA_URL_LENGTH
+  ) {
+    throw new Error('image_too_large');
+  }
+
+  return dataUrl;
+}
+
+function renderJpeg(
+  image: HTMLImageElement,
+  maxSide: number,
+  quality: number,
+): string {
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
   const width = Math.max(1, Math.round(image.width * scale));
   const height = Math.max(1, Math.round(image.height * scale));
 
@@ -53,7 +87,7 @@ async function prepareImage(file: File): Promise<string> {
   canvas.height = height;
 
   const context = canvas.getContext('2d');
-  if (!context) return original;
+  if (!context) throw new Error('canvas_failed');
 
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
@@ -61,8 +95,7 @@ async function prepareImage(file: File): Promise<string> {
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
 
-  const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-  return dataUrl.startsWith('data:image/') ? dataUrl : original;
+  return canvas.toDataURL('image/jpeg', quality);
 }
 
 export function FocusBackgroundControl({

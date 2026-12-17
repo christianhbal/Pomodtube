@@ -6,6 +6,7 @@ export type Goal = {
   id: string;
   kind: GoalKind;
   title: string;
+  done: boolean;
   createdAt: string;
 };
 
@@ -20,7 +21,10 @@ export async function fetchGoals(): Promise<Goal[]> {
     .json()
     .catch(() => null)) as { goals?: Goal[] } | null;
 
-  return data?.goals ?? [];
+  return (data?.goals ?? []).map((goal) => ({
+    ...goal,
+    done: Boolean(goal.done),
+  }));
 }
 
 export async function createGoal(
@@ -44,11 +48,34 @@ export async function createGoal(
     throw new AuthError('goal_failed', response.status);
   }
 
-  return data.goal;
+  return { ...data.goal, done: Boolean(data.goal.done) };
+}
+
+export async function setGoalDone(id: string, done: boolean): Promise<Goal> {
+  const response = await authedFetch(`/v1/goals/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ done }),
+  });
+
+  if (!response.ok) {
+    throw new AuthError('goal_failed', response.status);
+  }
+
+  const data = (await response
+    .json()
+    .catch(() => null)) as { goal?: Goal } | null;
+
+  if (!data?.goal) {
+    throw new AuthError('goal_failed', response.status);
+  }
+
+  return { ...data.goal, done: Boolean(data.goal.done) };
 }
 
 export async function deleteGoal(id: string): Promise<void> {
-  const response = await authedFetch(`/v1/goals/${id}`, { method: 'DELETE' });
+  const response = await authedFetch(`/v1/goals/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
 
   if (!response.ok) {
     throw new AuthError('goal_failed', response.status);

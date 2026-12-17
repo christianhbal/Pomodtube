@@ -45,6 +45,11 @@ export function WeeklyStats({
   const maxHours = Math.max(1, Math.ceil(maxMinutes / 60));
   const hours = Array.from({ length: maxHours + 1 }, (_, index) => maxHours - index);
 
+  // Promedio del mes: total de foco dividido por los días corridos desde el
+  // día 1 hasta hoy (inclusive).
+  const elapsedDays = Math.max(1, new Date().getDate());
+  const averageMinutes = isMonth ? Math.round(totalMinutes / elapsedDays) : 0;
+
   // Etiquetas cada 1 h, salvo que no quepan: ahí se saltan horas.
   const step = Math.max(
     1,
@@ -85,7 +90,14 @@ export function WeeklyStats({
           })}
         </View>
 
-        <Text style={styles.total}>{formatMinutes(totalMinutes)}</Text>
+        <View style={styles.summary}>
+          <Text style={styles.total}>{formatMinutes(totalMinutes)}</Text>
+          {isMonth ? (
+            <Text style={styles.average}>
+              Prom. {formatMinutes(averageMinutes)}/día
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       <View style={styles.chart}>
@@ -210,10 +222,19 @@ const styles = StyleSheet.create({
   segmentTextActive: {
     color: colors.text,
   },
+  summary: {
+    alignItems: 'flex-end',
+  },
   total: {
     color: colors.focus,
     fontSize: 13,
     fontWeight: '700',
+  },
+  average: {
+    color: colors.muted,
+    fontSize: 10,
+    fontWeight: '600',
+    lineHeight: 13,
   },
   chart: {
     flex: 1,

@@ -1,9 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { WebView } from 'react-native-webview';
 import { embedUrl } from '../lib/youtube';
 import { colors, radius } from '../theme';
+import { SuggestionsRail } from './SuggestionsRail';
 import { YouTubePicker } from './YouTubePicker';
 
 const STORAGE_KEY = 'youtube.videoId';
@@ -26,6 +34,8 @@ export function YouTubePane() {
   const [editing, setEditing] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
+  const { width } = useWindowDimensions();
+  const wide = width >= 820;
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
@@ -72,54 +82,69 @@ export function YouTubePane() {
         </Pressable>
       </View>
 
-      {loadError ? (
-        <View style={styles.errorBox}>
-          <Text style={styles.errorTitle}>No se pudo cargar el video</Text>
-          <Text style={styles.errorBody}>
-            Puede tener la reproducción embebida deshabilitada o ser privado.
-          </Text>
-          <View style={styles.formActions}>
-            <Pressable
-              onPress={() => {
-                setLoadError(false);
-                setReloadToken((token) => token + 1);
-              }}
-              accessibilityRole="button"
-              style={styles.secondary}
-            >
-              <Text style={styles.secondaryText}>Reintentar</Text>
-            </Pressable>
-            <Pressable
-              onPress={() =>
-                Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`)
+      <View style={[styles.body, wide ? styles.bodyWide : styles.bodyColumn]}>
+        <View style={styles.playerArea}>
+          {loadError ? (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorTitle}>No se pudo cargar el video</Text>
+              <Text style={styles.errorBody}>
+                Puede tener la reproducción embebida deshabilitada o ser
+                privado.
+              </Text>
+              <View style={styles.formActions}>
+                <Pressable
+                  onPress={() => {
+                    setLoadError(false);
+                    setReloadToken((token) => token + 1);
+                  }}
+                  accessibilityRole="button"
+                  style={styles.secondary}
+                >
+                  <Text style={styles.secondaryText}>Reintentar</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() =>
+                    Linking.openURL(
+                      `https://www.youtube.com/watch?v=${videoId}`,
+                    )
+                  }
+                  accessibilityRole="button"
+                  style={styles.secondary}
+                >
+                  <Text style={styles.secondaryText}>Abrir en YouTube</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <WebView
+              key={`${videoId}-${reloadToken}`}
+              source={{ uri: embedUrl(videoId) }}
+              style={styles.web}
+              containerStyle={styles.webContainer}
+              originWhitelist={['https://*', 'about:blank']}
+              javaScriptEnabled
+              domStorageEnabled
+              allowsInlineMediaPlayback
+              mediaPlaybackRequiresUserAction={false}
+              allowsFullscreenVideo
+              setSupportMultipleWindows={false}
+              allowFileAccess={false}
+              mixedContentMode="never"
+              onShouldStartLoadWithRequest={(request) =>
+                isAllowedUrl(request.url)
               }
-              accessibilityRole="button"
-              style={styles.secondary}
-            >
-              <Text style={styles.secondaryText}>Abrir en YouTube</Text>
-            </Pressable>
-          </View>
+              onError={() => setLoadError(true)}
+              onHttpError={() => setLoadError(true)}
+            />
+          )}
         </View>
-      ) : (
-        <WebView
-          key={`${videoId}-${reloadToken}`}
-          source={{ uri: embedUrl(videoId) }}
-          style={styles.web}
-          containerStyle={styles.webContainer}
-          originWhitelist={['https://*', 'about:blank']}
-          javaScriptEnabled
-          domStorageEnabled
-          allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction={false}
-          allowsFullscreenVideo
-          setSupportMultipleWindows={false}
-          allowFileAccess={false}
-          mixedContentMode="never"
-          onShouldStartLoadWithRequest={(request) => isAllowedUrl(request.url)}
-          onError={() => setLoadError(true)}
-          onHttpError={() => setLoadError(true)}
+
+        <SuggestionsRail
+          videoId={videoId}
+          layout={wide ? 'side' : 'bottom'}
+          onSelect={apply}
         />
-      )}
+      </View>
     </View>
   );
 }
@@ -127,7 +152,7 @@ export function YouTubePane() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -152,6 +177,24 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 12,
     fontWeight: '600',
+  },
+  body: {
+    flex: 1,
+    padding: 8,
+    gap: 10,
+  },
+  bodyWide: {
+    flexDirection: 'row',
+  },
+  bodyColumn: {
+    flexDirection: 'column',
+  },
+  playerArea: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
+    overflow: 'hidden',
+    backgroundColor: colors.videoBg,
   },
   web: {
     flex: 1,

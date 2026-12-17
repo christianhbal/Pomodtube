@@ -12,12 +12,17 @@ const CreateGoalSchema = z.object({
   title: z.string().trim().min(1).max(120),
 });
 
+const UpdateGoalSchema = z.object({
+  done: z.boolean(),
+});
+
 const IdParamsSchema = z.object({ id: z.string().uuid() });
 
 type GoalRow = {
   id: string;
   kind: GoalKind;
   title: string;
+  done: boolean;
   created_at: string;
 };
 
@@ -26,6 +31,7 @@ function toGoal(row: GoalRow) {
     id: row.id,
     kind: row.kind,
     title: row.title,
+    done: Boolean(row.done),
     createdAt: row.created_at,
   };
 }
@@ -35,7 +41,7 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
     const supabase = supabaseForUser(request.accessToken);
     const { data, error } = await supabase
       .from('goals')
-      .select('id, kind, title, created_at')
+      .select('*')
       .order('created_at', { ascending: false })
       .limit(200);
 
@@ -63,12 +69,42 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
           kind: result.data.kind,
           title: result.data.title,
         })
-        .select('id, kind, title, created_at')
+        .select('*')
         .single();
 
       if (error) throw error;
 
       return reply.status(201).send({ goal: toGoal(data as GoalRow) });
+    },
+  );
+
+  app.patch(
+    '/goals/:id',
+    { preHandler: requireUser },
+    async (request, reply) => {
+      const params = IdParamsSchema.safeParse(request.params);
+      const body = UpdateGoalSchema.safeParse(request.body);
+
+      if (!params.success || !body.success) {
+        return reply.status(400).send({ error: 'validation_error' });
+      }
+
+      const supabase = supabaseForUser(request.accessToken);
+      const { data, error } = await supabase
+        .from('goals')
+        .update({ done: body.data.done })
+        .eq('id', params.data.id)
+        .eq('user_id', request.user.id)
+        .select('*')
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        return reply.status(404).send({ error: 'not_found' });
+      }
+
+      return { goal: toGoal(data as GoalRow) };
     },
   );
 
@@ -86,7 +122,8 @@ export async function goalRoutes(app: FastifyInstance): Promise<void> {
       const { error } = await supabase
         .from('goals')
         .delete()
-        .eq('id', params.data.id);
+        .eq('id', params.data.id)
+        .eq('user_id', request.user.id);
 
       if (error) throw error;
 
