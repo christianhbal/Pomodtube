@@ -9,6 +9,7 @@ import {
 import { colors, radius } from '../theme';
 import { AuthPanel } from './AuthPanel';
 import { useAuth } from './AuthProvider';
+import { NAV_GUTTER } from './NavRail';
 import { StatsPane } from './StatsPane';
 
 export function StatsScreen() {
@@ -25,7 +26,16 @@ export function StatsScreen() {
   }
 
   if (auth.status === 'anonymous') {
-    return <AuthPanel />;
+    return (
+      <View
+        style={[
+          styles.authWrap,
+          { paddingLeft: narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide },
+        ]}
+      >
+        <AuthPanel />
+      </View>
+    );
   }
 
   return (
@@ -34,6 +44,7 @@ export function StatsScreen() {
       contentContainerStyle={[
         styles.content,
         narrow && styles.contentNarrow,
+        { paddingLeft: narrow ? 70 : 104 },
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -57,6 +68,10 @@ export function StatsScreen() {
 
 const styles = StyleSheet.create({
   screen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  authWrap: {
     flex: 1,
     backgroundColor: colors.bg,
   },

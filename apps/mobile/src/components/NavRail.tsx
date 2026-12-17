@@ -1,42 +1,44 @@
 import {
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
-import { colors, radius } from '../theme';
-import { BrandLogo } from './BrandLogo';
+import { colors } from '../theme';
 
 export type TabKey = 'main' | 'focus' | 'stats' | 'profile';
 
-const TABS: { key: TabKey; label: string; short: string }[] = [
-  { key: 'main', label: 'Main', short: 'Inicio' },
-  { key: 'focus', label: 'Complete Focus', short: 'Focus' },
-  { key: 'stats', label: 'Estadísticas', short: 'Stats' },
-  { key: 'profile', label: 'Perfil', short: 'Perfil' },
+/** Espacio libre a la izquierda para que el contenido no quede bajo la píldora. */
+export const NAV_GUTTER = {
+  wide: 92,
+  narrow: 68,
+} as const;
+
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'main', label: 'Main' },
+  { key: 'focus', label: 'Complete Focus' },
+  { key: 'stats', label: 'Estadísticas' },
+  { key: 'profile', label: 'Perfil' },
 ];
 
 type Props = {
   active: TabKey;
   onChange: (tab: TabKey) => void;
-  email?: string;
-  displayName?: string;
   authenticated: boolean;
 };
-
-function initials(name: string): string {
-  const clean = name.trim();
-  if (!clean) return 'F';
-  return clean.slice(0, 1).toUpperCase();
-}
 
 function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
   if (tab === 'main') {
     return (
       <View style={styles.glyph}>
-        <View style={[styles.homeRoof, { borderColor: color }]} />
-        <View style={[styles.homeBase, { borderColor: color }]} />
+        <View style={styles.grid}>
+          {[0, 1, 2, 3].map((cell) => (
+            <View
+              key={cell}
+              style={[styles.gridCell, { borderColor: color }]}
+            />
+          ))}
+        </View>
       </View>
     );
   }
@@ -44,10 +46,10 @@ function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
   if (tab === 'focus') {
     return (
       <View style={styles.glyph}>
-        <View style={[styles.timerRing, { borderColor: color }]}>
-          <View style={[styles.timerDot, { backgroundColor: color }]} />
+        <View style={[styles.clockRing, { borderColor: color }]}>
+          <View style={[styles.clockMinute, { backgroundColor: color }]} />
+          <View style={[styles.clockHour, { backgroundColor: color }]} />
         </View>
-        <View style={[styles.timerNub, { backgroundColor: color }]} />
       </View>
     );
   }
@@ -72,155 +74,111 @@ function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
   );
 }
 
-export function NavRail({
-  active,
-  onChange,
-  email,
-  displayName,
-  authenticated,
-}: Props) {
+export function NavRail({ active, onChange, authenticated }: Props) {
   const { width } = useWindowDimensions();
-  const wide = width >= 980;
-  const cleanName = displayName?.trim();
-  const label = cleanName || email || 'Mi cuenta';
-  const secondary = authenticated
-    ? cleanName && email
-      ? email
-      : 'Cuenta Focora'
-    : 'Creá tu cuenta';
+  const narrow = width < 760;
 
   return (
-    <View style={[styles.rail, wide ? styles.railWide : styles.railCompact]}>
-      <View style={[styles.brand, !wide && styles.brandCompact]}>
-        <BrandLogo compact={!wide} size={wide ? 34 : 32} />
-      </View>
-
-      <View style={styles.nav}>
+    <View
+      pointerEvents="box-none"
+      style={[styles.wrap, { paddingLeft: narrow ? 10 : 18 }]}
+    >
+      <View
+        style={[styles.pill, narrow ? styles.pillNarrow : styles.pillWide]}
+      >
         {TABS.map((tab) => {
           const selected = tab.key === active;
 
           return (
-            <Pressable
-              key={tab.key}
-              onPress={() => onChange(tab.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              accessibilityLabel={tab.short}
-              style={({ pressed }) => [
-                styles.item,
-                !wide && styles.itemCompact,
-                selected && styles.itemActive,
-                pressed && styles.itemPressed,
-              ]}
-            >
-              <NavGlyph
-                tab={tab.key}
-                color={selected ? colors.focus : colors.muted}
-              />
-              {wide ? (
-                <Text
-                  numberOfLines={1}
-                  style={[styles.itemText, selected && styles.itemTextActive]}
-                >
-                  {tab.label}
-                </Text>
-              ) : null}
-            </Pressable>
+            <View key={tab.key} style={styles.itemSlot}>
+              {tab.key === 'profile' ? <View style={styles.divider} /> : null}
+
+              <Pressable
+                onPress={() => onChange(tab.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected }}
+                accessibilityLabel={tab.label}
+                style={({ pressed }) => [
+                  styles.item,
+                  narrow && styles.itemNarrow,
+                  selected && styles.itemActive,
+                  pressed && styles.itemPressed,
+                ]}
+              >
+                <NavGlyph
+                  tab={tab.key}
+                  color={selected ? '#FFFFFF' : 'rgba(227,238,249,0.62)'}
+                />
+
+                {tab.key === 'profile' && authenticated ? (
+                  <View style={styles.authDot} />
+                ) : null}
+              </Pressable>
+            </View>
           );
         })}
       </View>
-
-      <Pressable
-        onPress={() => onChange('profile')}
-        accessibilityRole="button"
-        accessibilityLabel="Abrir perfil"
-        style={({ pressed }) => [
-          styles.account,
-          !wide && styles.accountCompact,
-          pressed && styles.itemPressed,
-        ]}
-      >
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>
-            {authenticated ? initials(label) : '?'}
-          </Text>
-        </View>
-
-        {wide ? (
-          <View style={styles.accountText}>
-            <Text style={styles.accountName} numberOfLines={1}>
-              {authenticated ? label : 'Entrar'}
-            </Text>
-            <Text style={styles.accountMail} numberOfLines={1}>
-              {secondary}
-            </Text>
-          </View>
-        ) : null}
-      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  rail: {
-    backgroundColor: colors.surface,
-    borderRightWidth: 1,
-    borderRightColor: colors.border,
-    paddingVertical: 14,
-    justifyContent: 'space-between',
+  wrap: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    zIndex: 50,
+    elevation: 20,
   },
-  railWide: {
-    width: 220,
-    paddingHorizontal: 14,
-  },
-  railCompact: {
-    width: 68,
-    paddingHorizontal: 8,
-  },
-  brand: {
-    paddingHorizontal: 6,
-    paddingBottom: 18,
-  },
-  brandCompact: {
+  pill: {
     alignItems: 'center',
-    paddingHorizontal: 0,
+    paddingVertical: 9,
+    borderRadius: 30,
+    backgroundColor: 'rgba(6, 11, 18, 0.74)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.11)',
+    shadowColor: '#000000',
+    shadowOpacity: 0.42,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 14,
   },
-  nav: {
-    flex: 1,
-    gap: 6,
-    paddingTop: 4,
+  pillWide: {
+    width: 56,
+    paddingHorizontal: 7,
+  },
+  pillNarrow: {
+    width: 46,
+    paddingHorizontal: 5,
+  },
+  itemSlot: {
+    alignItems: 'center',
+  },
+  divider: {
+    width: 22,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    marginVertical: 5,
   },
   item: {
-    minHeight: 46,
-    borderRadius: radius.md,
-    paddingHorizontal: 10,
-    flexDirection: 'row',
+    width: 40,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
-    gap: 11,
-    borderWidth: 1,
-    borderColor: 'transparent',
-  },
-  itemCompact: {
     justifyContent: 'center',
-    paddingHorizontal: 0,
-    minHeight: 48,
+  },
+  itemNarrow: {
+    width: 34,
+    height: 38,
+    borderRadius: 18,
   },
   itemActive: {
-    backgroundColor: colors.surfaceAlt,
-    borderColor: colors.border,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
   },
   itemPressed: {
-    opacity: 0.72,
-  },
-  itemText: {
-    flex: 1,
-    color: colors.muted,
-    fontSize: 13,
-    fontWeight: '500',
-  },
-  itemTextActive: {
-    color: colors.focus,
-    fontWeight: '600',
+    opacity: 0.7,
   },
   glyph: {
     width: 20,
@@ -228,44 +186,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  homeRoof: {
-    position: 'absolute',
-    top: 3,
-    width: 12,
-    height: 12,
-    borderLeftWidth: 1.7,
-    borderTopWidth: 1.7,
-    transform: [{ rotate: '45deg' }],
+  grid: {
+    width: 15,
+    height: 15,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignContent: 'space-between',
   },
-  homeBase: {
-    position: 'absolute',
-    bottom: 2,
-    width: 11,
-    height: 9,
-    borderWidth: 1.7,
-    borderTopWidth: 0,
-    borderBottomLeftRadius: 2,
-    borderBottomRightRadius: 2,
+  gridCell: {
+    width: 6.2,
+    height: 6.2,
+    borderWidth: 1.5,
+    borderRadius: 1.8,
   },
-  timerRing: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.7,
+  clockRing: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1.6,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  timerDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-  },
-  timerNub: {
+  clockMinute: {
     position: 'absolute',
-    top: 1,
-    width: 4,
-    height: 1.7,
+    width: 1.6,
+    height: 5,
     borderRadius: 1,
+    top: 2.4,
+  },
+  clockHour: {
+    position: 'absolute',
+    width: 4.6,
+    height: 1.6,
+    borderRadius: 1,
+    right: 2.4,
   },
   bars: {
     height: 16,
@@ -274,65 +229,34 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   bar: {
-    width: 3,
+    width: 3.2,
     borderRadius: 2,
   },
   head: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    borderWidth: 1.7,
+    borderWidth: 1.6,
     marginTop: 1,
   },
   shoulders: {
     width: 14,
     height: 7,
-    borderWidth: 1.7,
+    borderWidth: 1.6,
     borderBottomWidth: 0,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     marginTop: 2,
   },
-  account: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    padding: 8,
-    borderRadius: radius.md,
+  authDot: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.short,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
-  },
-  accountCompact: {
-    justifyContent: 'center',
-    paddingHorizontal: 0,
-    paddingVertical: 8,
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.focus,
-  },
-  avatarText: {
-    color: colors.onAccent,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  accountText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  accountName: {
-    color: colors.text,
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  accountMail: {
-    color: colors.muted,
-    fontSize: 10,
-    marginTop: 1,
+    borderColor: 'rgba(6, 11, 18, 0.9)',
   },
 });

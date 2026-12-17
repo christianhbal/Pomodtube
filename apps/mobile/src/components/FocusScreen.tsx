@@ -4,6 +4,7 @@ import { colors } from '../theme';
 import { AuthPanel } from './AuthPanel';
 import { useAuth } from './AuthProvider';
 import { GoalsPanel } from './GoalsPanel';
+import { NAV_GUTTER } from './NavRail';
 import { StatsPane } from './StatsPane';
 import { TimerPane } from './TimerPane';
 import { YouTubePane } from './YouTubePane';
@@ -19,7 +20,12 @@ export function FocusScreen({ pomodoro }: Props) {
   const narrow = width < 760;
 
   return (
-    <View style={styles.screen}>
+    <View
+      style={[
+        styles.screen,
+        { paddingLeft: narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide },
+      ]}
+    >
       <View style={[styles.header, narrow && styles.headerNarrow]}>
         <View style={styles.headerText}>
           <Text style={styles.eyebrow}>Complete Focus</Text>

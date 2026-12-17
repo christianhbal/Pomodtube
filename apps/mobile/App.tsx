@@ -39,14 +39,6 @@ function AppShell() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style={tab === 'main' ? 'light' : 'dark'} />
       <View style={styles.shell}>
-        <NavRail
-          active={tab}
-          onChange={setTab}
-          authenticated={auth.status === 'authenticated'}
-          email={auth.user?.email}
-          displayName={auth.user?.displayName}
-        />
-
         <View style={styles.content}>
           {tab === 'main' ? (
             <HomeScreen pomodoro={pomodoro} onNavigate={setTab} />
@@ -55,6 +47,12 @@ function AppShell() {
           {tab === 'stats' ? <StatsScreen /> : null}
           {tab === 'profile' ? <ProfileScreen onNavigate={setTab} /> : null}
         </View>
+
+        <NavRail
+          active={tab}
+          onChange={setTab}
+          authenticated={auth.status === 'authenticated'}
+        />
       </View>
     </SafeAreaView>
   );
@@ -84,7 +82,6 @@ const styles = StyleSheet.create({
   },
   shell: {
     flex: 1,
-    flexDirection: 'row',
     backgroundColor: colors.bg,
   },
   content: {

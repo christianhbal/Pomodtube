@@ -17,7 +17,7 @@ import {
 import { colors, radius } from '../theme';
 import { AuthPanel } from './AuthPanel';
 import { useAuth } from './AuthProvider';
-import type { TabKey } from './NavRail';
+import { NAV_GUTTER, type TabKey } from './NavRail';
 
 type Props = {
   onNavigate: (tab: TabKey) => void;
@@ -80,7 +80,16 @@ export function ProfileScreen({ onNavigate }: Props) {
   }, [auth.status, auth.user?.displayName, auth.user?.email, reloadToken]);
 
   if (auth.status === 'anonymous') {
-    return <AuthPanel />;
+    return (
+      <View
+        style={[
+          styles.authWrap,
+          { paddingLeft: narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide },
+        ]}
+      >
+        <AuthPanel />
+      </View>
+    );
   }
 
   if (auth.status === 'loading' || loading) {
@@ -189,7 +198,11 @@ export function ProfileScreen({ onNavigate }: Props) {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[styles.content, narrow && styles.contentNarrow]}
+      contentContainerStyle={[
+        styles.content,
+        narrow && styles.contentNarrow,
+        { paddingLeft: narrow ? 70 : 104 },
+      ]}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
@@ -434,13 +447,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
   },
+  authWrap: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
   content: {
     flexGrow: 1,
     padding: 24,
+    paddingLeft: 104,
     gap: 14,
-    maxWidth: 780,
+    maxWidth: 900,
     width: '100%',
-    alignSelf: 'center',
+    alignSelf: 'flex-start',
   },
   contentNarrow: {
     padding: 14,

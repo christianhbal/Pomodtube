@@ -1,7 +1,7 @@
 # Focora
 
-Pomodoro con video de YouTube, lluvia y estadísticas en una app con pestañas
-laterales. Monorepo TypeScript con frontend y backend separados.
+Pomodoro con video de YouTube, lluvia y estadísticas en una app con menú
+lateral flotante. Monorepo TypeScript con frontend y backend separados.
 
 ```
 .
@@ -12,8 +12,8 @@ laterales. Monorepo TypeScript con frontend y backend separados.
 │   │   ├── vercel.json   # Build web + headers de seguridad
 │   │   └── src/
 │   │       ├── components/
-│   │       │   ├── NavRail.tsx           # Pestañas laterales (Main, Focus, Stats, Perfil)
-│   │       │   ├── BrandLogo.tsx         # Símbolo + nombre Focora
+│   │       │   ├── NavRail.tsx           # Menú lateral flotante (Main, Focus, Stats, Perfil)
+│   │       │   ├── BrandLogo.tsx         # Logo principal + nombre Focora
 │   │       │   ├── HomeScreen.tsx        # Main con imágenes de lluvia rotativas
 │   │       │   ├── FocusScreen.tsx       # Complete Focus (layout actual)
 │   │       │   ├── StatsScreen.tsx       # Pestaña de estadísticas
@@ -59,7 +59,8 @@ laterales. Monorepo TypeScript con frontend y backend separados.
 │       │   ├── userMetadata.ts # Respaldo en metadatos si falta SQL
 │       │   └── supabase.ts  # Clientes auth/admin/user
 │       └── .env.example
-├── brand/               # Logo Focora en SVG y PNG (símbolo + nombre)
+├── brand/               # Logo principal (SVG/PNG) e icono a sangre (SVG/PNG)
+├── logo.jpg             # Logo principal completo sobre fondo claro
 ├── supabase-migration.sql # SQL para Supabase (fondos, goals, caché YouTube)
 ├── package.json         # Workspaces npm
 └── .gitignore
@@ -103,7 +104,8 @@ El timer funciona sin cuenta. **YouTube, las estadísticas y el perfil requieren
 iniciar sesión**; si no hay sesión, esas pestañas muestran el panel de acceso.
 El registro pide el `SIGNUP_CODE` configurado en el backend.
 
-La barra lateral izquierda tiene cuatro pestañas:
+El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
+que se camufla con el fondo. Tiene cuatro pestañas con iconos:
 
 - **Main**: portada con tres escenas de lluvia que rotan solas y accesos a
   Complete Focus y Estadísticas.
@@ -127,10 +129,15 @@ sesiones, objetivos, fondo e historial de YouTube. No requiere SQL nuevo.
 
 ### Marca
 
-El logo de Focora (anillo de enfoque con play y punto verde azulado) está en
-`brand/focora-logo.svg` / `.png`, `brand/focora-icon.svg` / `.png` y en los
-iconos de la app (`apps/mobile/assets/icon.png` y `favicon.png`). El componente
-`BrandLogo.tsx` dibuja el mismo símbolo en la interfaz.
+El logo principal es el reloj con lluvia, sector verde y play:
+
+- `logo.jpg` (raíz): logo completo sobre fondo claro, tal como se pidió.
+- `brand/logo.svg`: fuente vectorial del logo completo.
+- `brand/focora-icon.svg` / `.png`: versión a sangre para iconos.
+- `apps/mobile/assets/icon.png`, `favicon.png` y `splash-icon.png`: iconos de la
+  app generados desde el logo nuevo.
+- `BrandLogo.tsx`: muestra el icono principal junto al nombre `focora` en Main.
+- `NavRail.tsx`: menú flotante solo con iconos para no tapar el fondo.
 
 ## Sugerencias de YouTube (sin buscador)
 

@@ -100,7 +100,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.top}>
-          <BrandLogo onDark size={34} />
+          <BrandLogo onDark size={38} />
           <Text style={styles.date} numberOfLines={1}>
             {todayLabel()}
           </Text>
@@ -216,11 +216,13 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'space-between',
     paddingHorizontal: 44,
+    paddingLeft: 104,
     paddingVertical: 28,
     gap: 36,
   },
   contentNarrow: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 18,
+    paddingLeft: 70,
     paddingVertical: 20,
     gap: 24,
   },
