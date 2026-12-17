@@ -10,7 +10,7 @@ export type YouTubeSuggestion = {
 export type YouTubeSuggestionsResult = {
   items: YouTubeSuggestion[];
   channel: string | null;
-  source: 'channel' | 'curated';
+  basis: 'canal' | 'historial' | 'curado';
 };
 
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -96,6 +96,7 @@ export async function fetchYouTubeSuggestions(
       const data = (await response.json().catch(() => null)) as {
         items?: unknown;
         channel?: unknown;
+        basis?: unknown;
       } | null;
       const items = normalizeItems(data?.items, videoId);
 
@@ -103,7 +104,7 @@ export async function fetchYouTubeSuggestions(
         return {
           items,
           channel: typeof data?.channel === 'string' ? data.channel : null,
-          source: 'channel',
+          basis: data?.basis === 'historial' ? 'historial' : 'canal',
         };
       }
     }
@@ -114,6 +115,6 @@ export async function fetchYouTubeSuggestions(
   return {
     items: CURATED_SUGGESTIONS.filter((item) => item.videoId !== videoId),
     channel: null,
-    source: 'curated',
+    basis: 'curado',
   };
 }

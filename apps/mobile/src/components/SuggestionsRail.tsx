@@ -19,6 +19,7 @@ const CACHE_LIMIT = 80;
 type CachedResult = {
   items: YouTubeSuggestion[];
   channel: string | null;
+  basis: 'canal' | 'historial' | 'curado';
 };
 
 const cache = new Map<string, CachedResult>();
@@ -35,6 +36,7 @@ type ResolvedState = {
   videoId: string;
   items: YouTubeSuggestion[];
   channel: string | null;
+  basis: 'canal' | 'historial' | 'curado';
 };
 
 type Props = {
@@ -56,14 +58,23 @@ export function SuggestionsRail({ videoId, layout, onSelect }: Props) {
 
     fetchYouTubeSuggestions(videoId)
       .then((result) => {
-        const next = { items: result.items, channel: result.channel };
+        const next = {
+          items: result.items,
+          channel: result.channel,
+          basis: result.basis,
+        };
         remember(videoId, next);
         if (cancelled) return;
         setResolved({ videoId, ...next });
       })
       .catch(() => {
         if (cancelled) return;
-        setResolved({ videoId, items: [], channel: null });
+        setResolved({
+          videoId,
+          items: [],
+          channel: null,
+          basis: 'curado',
+        });
       });
 
     return () => {
@@ -81,7 +92,14 @@ export function SuggestionsRail({ videoId, layout, onSelect }: Props) {
   const loading = !current;
   const items = current?.items ?? [];
   const channel = current?.channel ?? null;
+  const basis = current?.basis ?? 'curado';
   const wide = layout === 'side';
+  const subtitle =
+    basis === 'historial'
+      ? 'Según el video y tu historial'
+      : basis === 'canal' && channel
+        ? `Más de ${channel}`
+        : 'Para acompañar el foco';
 
   const list =
     items.length === 0 && !loading ? (
@@ -140,7 +158,7 @@ export function SuggestionsRail({ videoId, layout, onSelect }: Props) {
         <Text style={styles.title}>Sugerencias</Text>
       </View>
       <Text style={styles.subtitle} numberOfLines={1}>
-        {channel ? `Más de ${channel}` : 'Para acompañar el foco'}
+        {subtitle}
       </Text>
 
       {loading ? (

@@ -20,7 +20,7 @@ frontend y backend separados.
 │   │       │   ├── YouTubePicker.tsx    # Pegar link o ID de YouTube
 │   │       │   ├── SuggestionsRail.tsx  # Sugerencias del mismo canal
 │   │       │   ├── StatsPane.tsx        # Contenedor de estadísticas
-│   │       │   ├── WeeklyStats.tsx      # Barras + promedio mensual
+│   │       │   ├── WeeklyStats.tsx      # Barras + promedio diario destacado
 │   │       │   ├── GoalsPanel.tsx       # Objetivos marcables
 │   │       │   └── TimerPane.tsx
 │   │       ├── hooks/
@@ -30,7 +30,7 @@ frontend y backend separados.
 │   │       ├── lib/
 │   │       │   ├── auth.ts              # Cliente de auth + tokens
 │   │       │   ├── youtube.ts           # Parseo y validación de URLs
-│   │       │   ├── youtubeSuggestions.ts # Fetch al backend + lista curada
+│   │       │   ├── youtubeSuggestions.ts # Backend + historial / lista curada
 │   │       │   ├── focusBackground.ts   # Fondo sincronizado por cuenta
 │   │       │   └── sessionHistory.ts    # Historial local/caché + estadísticas
 │   │       └── theme.ts
@@ -47,7 +47,9 @@ frontend y backend separados.
 │       │   ├── session.ts   # Esquema de sesión (Zod)
 │       │   ├── sessions.ts  # GET/POST /v1/sessions
 │       │   ├── goals.ts     # Objetivos + marcar hecho
-│       │   ├── youtube.ts   # Sugerencias cacheadas (YouTube API)
+│       │   ├── youtube.ts   # Sugerencias según video e historial
+│       │   ├── youtubeHistory.ts # Historial de videos por usuario
+│       │   ├── userMetadata.ts # Respaldo en metadatos si falta SQL
 │       │   └── supabase.ts  # Clientes auth/admin/user
 │       └── .env.example
 ├── supabase-migration.sql # SQL para Supabase (fondos, goals, caché YouTube)
@@ -95,14 +97,23 @@ El registro pide el `SIGNUP_CODE` configurado en el backend.
 
 ## Sugerencias de YouTube (sin buscador)
 
-La app ya no tiene buscador: se pega una URL/ID y al costado (o abajo en
-pantallas angostas) aparece una lista de videos **del mismo canal** del que se
-está reproduciendo. Al tocar una sugerencia cambia el video.
+La app no tiene buscador: se pega una URL/ID y al costado (o abajo en
+pantallas angostas) aparece una lista de sugerencias. Al tocar una cambia el
+video.
 
-El backend pide al video actual su canal y la playlist de subidas
-(`videos.list` + `channels.list` + `playlistItems.list` = 3 unidades), y
-cachea el resultado 7 días en Supabase. No usa `search.list` (100 unidades por
-llamada). Sin key o si el backend falla, la app muestra una lista curada local.
+Las sugerencias salen del **video actual y del historial de la cuenta**:
+
+- Se guardan los últimos 30 videos reproducidos por usuario (`youtube_history`,
+  con respaldo en metadatos si todavía no corriste el SQL).
+- El pool son las subidas del canal del video actual **y** de los canales de
+  los videos que ya reprodujiste (hasta 5 canales).
+- Se ordenan por parecido de título con el video actual y se excluyen los ya
+  vistos.
+- `videos.list` cuesta 1 unidad por pedido; `channels.list` +
+  `playlistItems.list` cuestan 2 unidades por canal nuevo. Las subidas de cada
+  canal se cachean 7 días en Supabase y en memoria. No usa `search.list` (100
+  unidades por llamada).
+- Sin key o si el backend falla, la app muestra una lista curada local.
 
 1. Creá una API key en https://console.cloud.google.com/apis/credentials
 2. Habilitá **YouTube Data API v3**.
@@ -115,8 +126,9 @@ llamada). Sin key o si el backend falla, la app muestra una lista curada local.
 4. En el hosting del backend (Render/Fly/Railway) cargá la misma variable.
 5. Sacá `EXPO_PUBLIC_YOUTUBE_API_KEY` de `apps/mobile/.env` y de Vercel: la key
    **no** va en el cliente.
-6. Corré `supabase-migration.sql` en el SQL Editor de Supabase (crea la caché
-   `youtube_related_cache` y lo necesario para fondos y objetivos).
+6. Corré `supabase-migration.sql` en el SQL Editor de Supabase (crea el
+   historial `youtube_history`, la caché de canales `youtube_related_cache` y lo
+   necesario para fondos y objetivos).
 
 ## Fondo de foco
 
@@ -133,8 +145,9 @@ página).
 Cada fase completada se guarda en el dispositivo y, si hay sesión, se sube a
 Supabase. Al iniciar sesión se baja el historial remoto y se une con el local.
 La tarjeta **Esta semana** muestra los minutos de foco de lunes a domingo. En
-la vista **Mes** muestra el total y el **promedio por día** desde el día 1 del
-mes hasta hoy.
+Semana y Mes se ve grande el **promedio diario** y chiquito el total del
+período. El promedio divide por los días corridos desde el lunes (en semana) o
+desde el día 1 (en mes) hasta hoy.
 
 ## Correr el backend
 

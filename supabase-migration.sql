@@ -40,7 +40,26 @@ create policy "goals_own"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- 3) Caché de sugerencias de YouTube (solo backend con service_role).
+-- 3) Historial de videos reproducidos por usuario (para sugerencias).
+create table if not exists public.youtube_history (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  video_id text not null,
+  watched_at timestamptz not null default now(),
+  primary key (user_id, video_id)
+);
+
+alter table public.youtube_history enable row level security;
+
+grant select, insert, update, delete on public.youtube_history to authenticated;
+grant all on public.youtube_history to service_role;
+
+drop policy if exists "youtube_history_own" on public.youtube_history;
+create policy "youtube_history_own"
+  on public.youtube_history for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- 4) Caché de subidas de canales de YouTube (solo backend con service_role).
 create table if not exists public.youtube_related_cache (
   video_id text primary key,
   items jsonb not null,

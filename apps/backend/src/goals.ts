@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireUser } from './auth.js';
-import { supabaseAdmin, supabaseForUser } from './supabase.js';
+import { supabaseForUser } from './supabase.js';
+import { getUserMetadata, updateUserMetadata } from './userMetadata.js';
 
 const GOAL_KINDS = ['goal', 'exam'] as const;
 export type GoalKind = (typeof GOAL_KINDS)[number];
@@ -48,32 +49,18 @@ function readDoneIds(metadata: unknown): string[] {
 
 /** Respaldo cuando la columna `goals.done` todavía no existe en Supabase. */
 async function getDoneGoalIds(userId: string): Promise<Set<string>> {
-  try {
-    const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
-    if (error || !data.user) return new Set();
-    return new Set(readDoneIds(data.user.user_metadata));
-  } catch {
-    return new Set();
-  }
+  const metadata = await getUserMetadata(userId);
+  return new Set(readDoneIds(metadata));
 }
 
 async function saveDoneGoalIds(
   userId: string,
   ids: Set<string>,
 ): Promise<void> {
-  const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
-  if (error || !data.user) throw error ?? new Error('user_not_found');
-
-  const metadata = (data.user.user_metadata ?? {}) as Record<string, unknown>;
-  const { error: updateError } =
-    await supabaseAdmin.auth.admin.updateUserById(userId, {
-      user_metadata: {
-        ...metadata,
-        [DONE_METADATA_KEY]: [...ids],
-      },
-    });
-
-  if (updateError) throw updateError;
+  await updateUserMetadata(userId, (metadata) => ({
+    ...metadata,
+    [DONE_METADATA_KEY]: [...ids],
+  }));
 }
 
 function isMissingDoneColumn(error: unknown): boolean {

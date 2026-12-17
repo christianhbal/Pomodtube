@@ -2,19 +2,24 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireUser } from './auth.js';
 import { env } from './env.js';
-import { supabaseAdmin } from './supabase.js';
+import { supabaseAdmin, supabaseForUser } from './supabase.js';
+import { getWatchedVideoIds, recordWatchedVideo } from './youtubeHistory.js';
 
 /**
- * Sugerencias "más de este canal".
+ * Sugerencias relacionadas con el video actual y el historial del usuario.
  *
- * La API oficial ya no devuelve videos relacionados por video, pero sí
- * permite leer las subidas del canal del video actual:
- *   videos.list (1 u) + channels.list (1 u) + playlistItems.list (1 u) = 3 u.
- * El resultado se cachea 7 días en Supabase y en memoria del backend, así que
- * el costo real es casi cero comparado con search.list (100 u por llamada).
+ * No usa search.list (100 unidades por llamada). En su lugar:
+ * - videos.list: 1 unidad por pedido (video actual + historial juntos).
+ * - channels.list + playlistItems.list: 2 unidades por canal nuevo; después
+ *   quedan cacheadas 7 días en memoria y en Supabase.
+ * El pool son las subidas del canal actual y de los canales que el usuario ya
+ * reprodujo; se ordena por parecido de título y se excluyen los ya vistos.
  */
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const MAX_ITEMS = 20;
+const MAX_SUGGESTIONS = 20;
+const MAX_CHANNELS = 5;
+const UPLOADS_PER_CHANNEL = 25;
+const MAX_IDS_PER_VIDEOS_CALL = 50;
 const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 const VideoIdParamsSchema = z.object({
@@ -27,12 +32,19 @@ type Suggestion = {
   channel: string;
 };
 
-type RelatedResult = {
+type CachedChannel = {
+  channel: string;
   items: Suggestion[];
-  channel: string | null;
 };
 
-type CacheEntry = RelatedResult & { expiresAt: number };
+type ChannelWithUploads = CachedChannel & { channelId: string };
+
+type VideoMeta = {
+  videoId: string;
+  title: string;
+  channelId: string;
+  channelTitle: string;
+};
 
 type YouTubeItem = {
   id?: string;
@@ -42,10 +54,6 @@ type YouTubeItem = {
     channelTitle?: string;
     videoOwnerChannelTitle?: string;
     resourceId?: { videoId?: string };
-    thumbnails?: {
-      medium?: { url?: string };
-      default?: { url?: string };
-    };
   };
   contentDetails?: {
     relatedPlaylists?: { uploads?: string };
@@ -60,7 +68,61 @@ type CacheRow = {
   fetched_at?: unknown;
 };
 
-const memoryCache = new Map<string, CacheEntry>();
+const channelMemory = new Map<string, CachedChannel & { expiresAt: number }>();
+const videoMemory = new Map<string, { meta: VideoMeta; expiresAt: number }>();
+
+const STOP_WORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'this',
+  'that',
+  'from',
+  'your',
+  'you',
+  'are',
+  'was',
+  'were',
+  'have',
+  'has',
+  'had',
+  'not',
+  'but',
+  'all',
+  'can',
+  'will',
+  'just',
+  'video',
+  'videos',
+  'official',
+  'music',
+  'radio',
+  'live',
+  'full',
+  'mix',
+  'song',
+  'songs',
+  'new',
+  'best',
+  'audio',
+  'hd',
+  '4k',
+  'que',
+  'los',
+  'las',
+  'una',
+  'uno',
+  'por',
+  'para',
+  'con',
+  'del',
+  'como',
+  'mas',
+  'sus',
+  'este',
+  'esta',
+]);
 
 class UpstreamError extends Error {
   readonly code: 'quota' | 'failed';
@@ -71,7 +133,11 @@ class UpstreamError extends Error {
   }
 }
 
-function normalizeSuggestions(raw: unknown, excludeVideoId: string): Suggestion[] {
+function channelCacheKey(channelId: string): string {
+  return `channel:${channelId}`;
+}
+
+function normalizeSuggestions(raw: unknown): Suggestion[] {
   if (!Array.isArray(raw)) return [];
 
   const seen = new Set<string>();
@@ -81,70 +147,72 @@ function normalizeSuggestions(raw: unknown, excludeVideoId: string): Suggestion[
     if (!entry || typeof entry !== 'object') continue;
     const item = entry as Partial<Suggestion>;
     const videoId = typeof item.videoId === 'string' ? item.videoId : '';
-    if (!VIDEO_ID_RE.test(videoId) || videoId === excludeVideoId) continue;
-    if (seen.has(videoId)) continue;
+    if (!VIDEO_ID_RE.test(videoId) || seen.has(videoId)) continue;
     seen.add(videoId);
+
+    const title =
+      typeof item.title === 'string' && item.title.trim()
+        ? item.title
+        : 'Video de YouTube';
+    const lower = title.toLowerCase();
+    if (lower === 'private video' || lower === 'deleted video') continue;
 
     items.push({
       videoId,
-      title: typeof item.title === 'string' ? item.title : 'Video de YouTube',
+      title,
       channel: typeof item.channel === 'string' ? item.channel : '',
     });
   }
 
-  return items.slice(0, MAX_ITEMS);
+  return items;
 }
 
-async function readCache(videoId: string): Promise<RelatedResult | null> {
-  const local = memoryCache.get(videoId);
-  if (local && local.expiresAt > Date.now()) {
-    return { items: local.items, channel: local.channel };
-  }
+function isFresh(fetchedAt: unknown): fetchedAt is string {
+  if (typeof fetchedAt !== 'string') return false;
+  const timestamp = Date.parse(fetchedAt);
+  return Number.isFinite(timestamp) && Date.now() - timestamp <= CACHE_TTL_MS;
+}
 
+async function readPersistentChannel(
+  channelId: string,
+): Promise<CachedChannel | null> {
   try {
     const { data, error } = await supabaseAdmin
       .from('youtube_related_cache')
       .select('items, channel, fetched_at')
-      .eq('video_id', videoId)
+      .eq('video_id', channelCacheKey(channelId))
       .maybeSingle();
 
     if (error || !data) return null;
 
     const row = data as CacheRow;
-    const fetchedAt =
-      typeof row.fetched_at === 'string' ? Date.parse(row.fetched_at) : NaN;
+    if (!isFresh(row.fetched_at)) return null;
 
-    if (!Number.isFinite(fetchedAt) || Date.now() - fetchedAt > CACHE_TTL_MS) {
-      return null;
-    }
-
-    const items = normalizeSuggestions(row.items, videoId);
+    const items = normalizeSuggestions(row.items);
     if (items.length === 0) return null;
 
-    const channel = typeof row.channel === 'string' ? row.channel : null;
-    memoryCache.set(videoId, {
+    const result: CachedChannel = {
+      channel: typeof row.channel === 'string' ? row.channel : '',
       items,
-      channel,
-      expiresAt: fetchedAt + CACHE_TTL_MS,
+    };
+    channelMemory.set(channelId, {
+      ...result,
+      expiresAt: Date.parse(row.fetched_at) + CACHE_TTL_MS,
     });
-
-    return { items, channel };
+    return result;
   } catch {
-    // La caché persistente es opcional; queda la caché en memoria.
     return null;
   }
 }
 
-async function writeCache(videoId: string, result: RelatedResult): Promise<void> {
-  memoryCache.set(videoId, {
-    ...result,
-    expiresAt: Date.now() + CACHE_TTL_MS,
-  });
-
+async function writePersistentChannel(
+  channelId: string,
+  result: CachedChannel,
+): Promise<void> {
   try {
     await supabaseAdmin.from('youtube_related_cache').upsert(
       {
-        video_id: videoId,
+        video_id: channelCacheKey(channelId),
         items: result.items,
         channel: result.channel,
         fetched_at: new Date().toISOString(),
@@ -193,50 +261,190 @@ async function youtubeGet(
   return (await response.json().catch(() => ({}))) as YouTubeListResponse;
 }
 
-async function fetchFromChannel(videoId: string): Promise<RelatedResult> {
-  // 1. Canal del video actual.
-  const videoResponse = await youtubeGet('videos', {
-    part: 'snippet',
-    id: videoId,
-  });
-  const channelId = videoResponse.items?.[0]?.snippet?.channelId;
-  if (!channelId) return { items: [], channel: null };
+async function fetchVideoMetas(
+  ids: string[],
+): Promise<Map<string, VideoMeta>> {
+  const unique = [...new Set(ids)].filter((id) => VIDEO_ID_RE.test(id));
+  const now = Date.now();
 
-  // 2. Playlist de subidas del canal.
+  const missing = unique.filter((id) => {
+    const cached = videoMemory.get(id);
+    return !cached || cached.expiresAt <= now;
+  });
+
+  if (missing.length > 0) {
+    const response = await youtubeGet('videos', {
+      part: 'snippet',
+      id: missing.slice(0, MAX_IDS_PER_VIDEOS_CALL).join(','),
+    });
+
+    for (const item of response.items ?? []) {
+      const videoId = item.id;
+      const snippet = item.snippet;
+      const channelId = snippet?.channelId;
+
+      if (!videoId || !VIDEO_ID_RE.test(videoId) || !channelId) continue;
+
+      videoMemory.set(videoId, {
+        meta: {
+          videoId,
+          title: snippet?.title ?? 'Video de YouTube',
+          channelId,
+          channelTitle: snippet?.channelTitle ?? '',
+        },
+        expiresAt: now + CACHE_TTL_MS,
+      });
+    }
+  }
+
+  const result = new Map<string, VideoMeta>();
+  for (const id of unique) {
+    const cached = videoMemory.get(id);
+    if (cached) result.set(id, cached.meta);
+  }
+  return result;
+}
+
+async function fetchChannelUploads(
+  channelId: string,
+): Promise<CachedChannel> {
+  const cached = channelMemory.get(channelId);
+  if (cached && cached.expiresAt > Date.now()) {
+    return { channel: cached.channel, items: cached.items };
+  }
+
+  const persistent = await readPersistentChannel(channelId);
+  if (persistent) return persistent;
+
   const channelResponse = await youtubeGet('channels', {
     part: 'snippet,contentDetails',
     id: channelId,
   });
   const channelItem = channelResponse.items?.[0];
+  const channelTitle = channelItem?.snippet?.title ?? '';
   const uploads = channelItem?.contentDetails?.relatedPlaylists?.uploads;
-  const channelTitle = channelItem?.snippet?.title ?? null;
-  if (!uploads) return { items: [], channel: channelTitle };
 
-  // 3. Últimos videos subidos (la playlist de subidas viene del más nuevo al
-  // más viejo). No hace falta search.list.
+  if (!uploads) {
+    const empty: CachedChannel = { channel: channelTitle, items: [] };
+    channelMemory.set(channelId, {
+      ...empty,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    });
+    return empty;
+  }
+
   const playlistResponse = await youtubeGet('playlistItems', {
     part: 'snippet',
     playlistId: uploads,
-    maxResults: '25',
+    maxResults: String(UPLOADS_PER_CHANNEL),
   });
 
-  const raw = (playlistResponse.items ?? [])
-    .map((item) => {
-      const snippet = item.snippet;
-      const id = snippet?.resourceId?.videoId ?? item.id ?? '';
-      return {
-        videoId: id,
-        title: snippet?.title ?? 'Video de YouTube',
-        channel: snippet?.videoOwnerChannelTitle ?? channelTitle ?? '',
-      };
-    })
-    .filter((item) => {
-      const title = item.title.toLowerCase();
-      return title !== 'private video' && title !== 'deleted video';
-    });
+  const raw = (playlistResponse.items ?? []).map((item) => ({
+    videoId: item.snippet?.resourceId?.videoId ?? '',
+    title: item.snippet?.title ?? 'Video de YouTube',
+    channel:
+      item.snippet?.videoOwnerChannelTitle ??
+      item.snippet?.channelTitle ??
+      channelTitle,
+  }));
 
-  const items = normalizeSuggestions(raw, videoId);
-  return { items, channel: channelTitle };
+  const result: CachedChannel = {
+    channel: channelTitle,
+    items: normalizeSuggestions(raw),
+  };
+
+  channelMemory.set(channelId, {
+    ...result,
+    expiresAt: Date.now() + CACHE_TTL_MS,
+  });
+  void writePersistentChannel(channelId, result);
+
+  return result;
+}
+
+function titleTokens(title: string): Set<string> {
+  const normalized = title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  return new Set(
+    normalized
+      .split(/[^a-z0-9]+/)
+      .filter((token) => token.length >= 3 && !STOP_WORDS.has(token)),
+  );
+}
+
+function countOverlap(tokens: Set<string>, currentTokens: Set<string>): number {
+  let overlap = 0;
+  for (const token of tokens) {
+    if (currentTokens.has(token)) overlap += 1;
+  }
+  return overlap;
+}
+
+/**
+ * Mezcla videos del canal actual y de los canales del historial (round-robin),
+ * priorizando dentro de cada canal los títulos más parecidos al actual.
+ */
+function rankSuggestions(
+  currentVideoId: string,
+  currentTitle: string,
+  uploads: ChannelWithUploads[],
+  watchedIds: Set<string>,
+): Suggestion[] {
+  const currentTokens = titleTokens(currentTitle);
+  const seen = new Set<string>();
+
+  const groups = uploads
+    .map((source) => {
+      const candidates: { item: Suggestion; overlap: number; order: number }[] =
+        [];
+
+      for (const item of source.items) {
+        if (
+          item.videoId === currentVideoId ||
+          watchedIds.has(item.videoId) ||
+          seen.has(item.videoId)
+        ) {
+          continue;
+        }
+        seen.add(item.videoId);
+        candidates.push({
+          item,
+          overlap: countOverlap(titleTokens(item.title), currentTokens),
+          order: candidates.length,
+        });
+      }
+
+      candidates.sort(
+        (a, b) => b.overlap - a.overlap || a.order - b.order,
+      );
+
+      return candidates.map((entry) => entry.item);
+    })
+    .filter((candidates) => candidates.length > 0);
+
+  const result: Suggestion[] = [];
+  let round = 0;
+
+  while (result.length < MAX_SUGGESTIONS) {
+    let added = false;
+
+    for (const candidates of groups) {
+      const candidate = candidates[round];
+      if (candidate) {
+        result.push(candidate);
+        added = true;
+        if (result.length >= MAX_SUGGESTIONS) break;
+      }
+    }
+
+    if (!added) break;
+    round += 1;
+  }
+
+  return result;
 }
 
 export async function youtubeRoutes(app: FastifyInstance): Promise<void> {
@@ -258,18 +466,68 @@ export async function youtubeRoutes(app: FastifyInstance): Promise<void> {
       }
 
       const videoId = params.data.videoId;
-      const cached = await readCache(videoId);
+      const supabase = supabaseForUser(request.accessToken);
+      const watchedBefore = await getWatchedVideoIds(
+        supabase,
+        request.user.id,
+      );
+      const historyIds = watchedBefore
+        .filter((id) => id !== videoId)
+        .slice(0, 30);
 
-      if (cached) {
-        return { ...cached, cached: true };
-      }
+      void recordWatchedVideo(supabase, request.user.id, videoId);
 
       try {
-        const result = await fetchFromChannel(videoId);
-        if (result.items.length > 0) {
-          await writeCache(videoId, result);
+        const metas = await fetchVideoMetas([videoId, ...historyIds]);
+        const current = metas.get(videoId);
+
+        if (!current) {
+          return { items: [], channel: null, basis: 'canal' };
         }
-        return { ...result, cached: false };
+
+        const channelIds: string[] = [];
+        const addChannel = (id: string) => {
+          if (!id || channelIds.includes(id)) return;
+          if (channelIds.length < MAX_CHANNELS) channelIds.push(id);
+        };
+
+        addChannel(current.channelId);
+
+        for (const id of historyIds) {
+          const meta = metas.get(id);
+          if (meta) addChannel(meta.channelId);
+        }
+
+        const uploads = await Promise.all(
+          channelIds.map(async (channelId) => {
+            const data = await fetchChannelUploads(channelId);
+            return { channelId, ...data };
+          }),
+        );
+
+        const watchedIds = new Set(historyIds);
+        const items = rankSuggestions(
+          videoId,
+          current.title,
+          uploads,
+          watchedIds,
+        );
+
+        const hasHistorySources = uploads.some(
+          (source) =>
+            source.channelId !== current.channelId &&
+            source.items.some(
+              (item) =>
+                item.videoId !== videoId && !watchedIds.has(item.videoId),
+            ),
+        );
+
+        return {
+          items,
+          channel:
+            current.channelTitle || uploads[0]?.channel || null,
+          basis: hasHistorySources ? 'historial' : 'canal',
+        };
       } catch (cause) {
         if (cause instanceof UpstreamError && cause.code === 'quota') {
           return reply.status(503).send({ error: 'youtube_quota' });
