@@ -125,10 +125,8 @@ usuario (`focus_backgrounds`), con caché local en cada dispositivo. Por eso
 aparece también al iniciar sesión en otra máquina. Requiere correr
 `supabase-migration.sql` una vez.
 
-El último cambio hizo que la foto ocupe **toda la página** de fondo. Queda en un
-commit separado y marcado como `[REVERTIBLE]`, además de la constante
-`FULL_PAGE_FOCUS_BACKGROUND` en `apps/mobile/App.tsx`: ponela en `false` o
-revertí ese commit si preferís el fondo solo dentro del panel del timer.
+La imagen se muestra **dentro del recuadro del timer** (no ocupa toda la
+página).
 
 ## Estadísticas semanales
 

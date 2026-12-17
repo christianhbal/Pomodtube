@@ -60,7 +60,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
       callback(null, allowed);
     },
-    methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     credentials: false,
     maxAge: 86_400,
   });
