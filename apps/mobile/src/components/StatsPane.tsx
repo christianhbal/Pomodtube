@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useWeeklyStats } from '../hooks/useWeeklyStats';
+import { colors } from '../theme';
 import { WeeklyStats } from './WeeklyStats';
 
 export function StatsPane() {
@@ -20,7 +21,7 @@ export function StatsPane() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: colors.bg,
     padding: 10,
   },
 });

@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import type { FocusBackground } from '../hooks/useFocusBackground';
+import { useFocusBackground } from '../hooks/useFocusBackground';
 import { PHASES, type PomodoroApi } from '../hooks/usePomodoro';
 import { colors, radius } from '../theme';
 import { FocusBackgroundControl } from './FocusBackgroundControl';
@@ -18,20 +18,11 @@ function format(totalSeconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-type Props = {
-  pomodoro: PomodoroApi;
-  background: FocusBackground;
-  showBackground: boolean;
-  paneBackground: boolean;
-};
+type Props = { pomodoro: PomodoroApi };
 
-export function TimerPane({
-  pomodoro,
-  background,
-  showBackground,
-  paneBackground,
-}: Props) {
+export function TimerPane({ pomodoro }: Props) {
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const background = useFocusBackground();
 
   const {
     mode,
@@ -53,6 +44,14 @@ export function TimerPane({
   const accent = free ? colors.long : colors[phase];
   const shown = free ? tryhard.elapsed : remaining;
   const idle = free && !tryhard.running && tryhard.elapsed === 0;
+
+  // La foto acompaña solo una sesión de foco ya iniciada. En Focus se ve
+  // mientras corre: al pausar se oculta. En Pomodoro también se ve en pausa.
+  const backgroundActive = free
+    ? tryhard.running
+    : phase === 'focus' && (running || progress > 0);
+  const backgroundUri = backgroundActive ? background.image : null;
+  const showBackground = Boolean(backgroundUri);
 
   // El tiempo ocupa el panel completo: crece con el espacio disponible.
   const timeSize =
@@ -78,7 +77,7 @@ export function TimerPane({
         setSize({ width, height });
       }}
     >
-      {paneBackground && background.image ? (
+      {backgroundUri ? (
         <View
           style={styles.background}
           pointerEvents="none"
@@ -86,7 +85,7 @@ export function TimerPane({
           nativeID="focus-background"
         >
           <Image
-            source={{ uri: background.image }}
+            source={{ uri: backgroundUri }}
             style={styles.backgroundImage}
             resizeMode="cover"
             accessible={false}
@@ -276,7 +275,7 @@ export function TimerPane({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: colors.bg,
   },
   background: {
     ...StyleSheet.absoluteFill,
