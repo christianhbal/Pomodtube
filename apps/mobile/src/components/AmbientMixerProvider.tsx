@@ -33,7 +33,7 @@ const INITIAL_ENABLED: Record<AmbientSoundId, boolean> = {
   storm: false,
   wind: false,
   ocean: false,
-  whiteNoise: false,
+  fireplace: false,
 };
 
 const SOURCE_BY_ID = Object.fromEntries(
@@ -139,8 +139,8 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     sourcesReady ? SOURCE_BY_ID.ocean : null,
     PLAYER_OPTIONS,
   );
-  const whiteNoise = useAudioPlayer(
-    sourcesReady ? SOURCE_BY_ID.whiteNoise : null,
+  const fireplace = useAudioPlayer(
+    sourcesReady ? SOURCE_BY_ID.fireplace : null,
     PLAYER_OPTIONS,
   );
 
@@ -149,11 +149,11 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
   const stormStatus = useAudioPlayerStatus(storm);
   const windStatus = useAudioPlayerStatus(wind);
   const oceanStatus = useAudioPlayerStatus(ocean);
-  const whiteNoiseStatus = useAudioPlayerStatus(whiteNoise);
+  const fireplaceStatus = useAudioPlayerStatus(fireplace);
 
   const players = useMemo<Record<AmbientSoundId, AudioPlayer>>(
-    () => ({ rain, heavyRain, storm, wind, ocean, whiteNoise }),
-    [rain, heavyRain, storm, wind, ocean, whiteNoise],
+    () => ({ rain, heavyRain, storm, wind, ocean, fireplace }),
+    [rain, heavyRain, storm, wind, ocean, fireplace],
   );
 
   const statuses = useMemo<Record<AmbientSoundId, AudioStatus>>(
@@ -163,7 +163,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
       storm: stormStatus,
       wind: windStatus,
       ocean: oceanStatus,
-      whiteNoise: whiteNoiseStatus,
+      fireplace: fireplaceStatus,
     }),
     [
       rainStatus,
@@ -171,7 +171,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
       stormStatus,
       windStatus,
       oceanStatus,
-      whiteNoiseStatus,
+      fireplaceStatus,
     ],
   );
 
@@ -318,7 +318,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
       storm: stormStatus.playing,
       wind: windStatus.playing,
       ocean: oceanStatus.playing,
-      whiteNoise: whiteNoiseStatus.playing,
+      fireplace: fireplaceStatus.playing,
     }),
     [
       rainStatus.playing,
@@ -326,7 +326,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
       stormStatus.playing,
       windStatus.playing,
       oceanStatus.playing,
-      whiteNoiseStatus.playing,
+      fireplaceStatus.playing,
     ],
   );
 
