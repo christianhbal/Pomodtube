@@ -201,7 +201,10 @@ export function ProfileScreen({ onNavigate }: Props) {
       contentContainerStyle={[
         styles.content,
         narrow && styles.contentNarrow,
-        { paddingLeft: narrow ? 70 : 104 },
+        {
+          paddingLeft: narrow ? 70 : 24,
+          paddingRight: narrow ? 14 : 24,
+        },
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -453,18 +456,17 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    padding: 24,
-    paddingLeft: 104,
-    paddingBottom: 28,
+    paddingTop: 34,
+    paddingBottom: 34,
     gap: 14,
-    maxWidth: 900,
+    maxWidth: 760,
     width: '100%',
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
   },
   contentNarrow: {
-    padding: 14,
     paddingTop: 16,
     gap: 12,
+    maxWidth: '100%',
   },
   header: {
     gap: 4,

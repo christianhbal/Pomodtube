@@ -40,7 +40,10 @@ export function StatsScreen() {
       contentContainerStyle={[
         styles.content,
         narrow && styles.contentNarrow,
-        { paddingLeft: narrow ? 70 : 104 },
+        {
+          paddingLeft: narrow ? 70 : 24,
+          paddingRight: narrow ? 14 : 24,
+        },
       ]}
       showsVerticalScrollIndicator={false}
     >
@@ -55,7 +58,7 @@ export function StatsScreen() {
         </Text>
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card, narrow && styles.cardNarrow]}>
         <StatsPane />
       </View>
     </ScrollView>
@@ -73,17 +76,20 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    padding: 24,
+    paddingTop: 34,
+    paddingBottom: 34,
     gap: 18,
+    width: '100%',
+    maxWidth: 828,
+    alignSelf: 'center',
   },
   contentNarrow: {
-    padding: 14,
     paddingTop: 16,
+    paddingBottom: 24,
     gap: 12,
   },
   header: {
     gap: 4,
-    maxWidth: 720,
   },
   eyebrow: {
     color: glass.accent,
@@ -108,11 +114,13 @@ const styles = StyleSheet.create({
     maxWidth: 580,
   },
   card: {
-    flex: 1,
-    minHeight: 360,
-    maxWidth: 1120,
     width: '100%',
+    maxWidth: 780,
+    height: 360,
     alignSelf: 'center',
+  },
+  cardNarrow: {
+    height: 320,
   },
   loading: {
     flex: 1,

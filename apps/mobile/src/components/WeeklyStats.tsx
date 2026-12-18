@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: glass.border,
     borderRadius: 18,
-    padding: 14,
-    gap: 8,
+    padding: 12,
+    gap: 6,
     shadowColor: glass.shadow,
     shadowOpacity: 0.22,
     shadowRadius: 18,
@@ -244,15 +244,15 @@ const styles = StyleSheet.create({
   },
   averageValue: {
     color: glass.accent,
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '500',
-    lineHeight: 24,
+    lineHeight: 20,
     letterSpacing: -0.2,
     fontVariant: ['tabular-nums'],
   },
   averageUnit: {
     color: glass.muted,
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '500',
   },
   total: {
@@ -265,11 +265,11 @@ const styles = StyleSheet.create({
   chart: {
     flex: 1,
     flexDirection: 'row',
-    gap: 6,
-    paddingTop: 10,
+    gap: 5,
+    paddingTop: 7,
   },
   axis: {
-    width: 22,
+    width: 20,
     position: 'relative',
   },
   axisLabel: {
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'stretch',
-    gap: 6,
+    gap: 4,
   },
   barsMonth: {
     gap: 1,
@@ -306,23 +306,25 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   bar: {
-    width: '62%',
+    width: '54%',
+    maxWidth: 34,
     minHeight: 3,
-    borderRadius: 4,
+    borderRadius: 3,
   },
   barMonth: {
-    width: '70%',
+    width: '68%',
+    maxWidth: 14,
     borderRadius: 2,
   },
   labels: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 4,
   },
   labelsMonth: {
     gap: 1,
   },
   axisSpacer: {
-    width: 22,
+    width: 20,
   },
   labelColumn: {
     flex: 1,
@@ -330,8 +332,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: glass.muted,
-    fontSize: 10,
-    lineHeight: 12,
+    fontSize: 9,
+    lineHeight: 11,
   },
   labelMonth: {
     fontSize: 8,
@@ -343,8 +345,8 @@ const styles = StyleSheet.create({
   },
   minutes: {
     color: glass.muted,
-    fontSize: 9,
-    lineHeight: 11,
+    fontSize: 8,
+    lineHeight: 10,
     fontVariant: ['tabular-nums'],
   },
   minutesToday: {
