@@ -24,7 +24,7 @@ import {
   type AmbientSoundId,
 } from '../lib/ambientSounds';
 
-const STORAGE_KEY = 'foco.ambient.v1';
+const STORAGE_KEY = 'foco.ambient.v2';
 const PLAYER_OPTIONS = { updateInterval: 500 } as const;
 
 const INITIAL_ENABLED: Record<AmbientSoundId, boolean> = {

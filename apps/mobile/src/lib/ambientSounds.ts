@@ -27,7 +27,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '🌧️',
     accent: '#9CCBFF',
     tint: 'rgba(102, 164, 235, 0.16)',
-    defaultVolume: 0.55,
+    defaultVolume: 0.42,
     source: require('../../assets/sounds/rain.mp3'),
   },
   {
@@ -38,7 +38,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '☔',
     accent: '#7FA8FF',
     tint: 'rgba(92, 132, 235, 0.17)',
-    defaultVolume: 0.5,
+    defaultVolume: 0.34,
     source: require('../../assets/sounds/heavy-rain.mp3'),
   },
   {
@@ -49,7 +49,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '⛈️',
     accent: '#C2ACFF',
     tint: 'rgba(150, 122, 235, 0.18)',
-    defaultVolume: 0.48,
+    defaultVolume: 0.34,
     source: require('../../assets/sounds/storm.mp3'),
   },
   {
@@ -60,7 +60,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '💨',
     accent: '#9BE3D4',
     tint: 'rgba(92, 196, 178, 0.15)',
-    defaultVolume: 0.5,
+    defaultVolume: 0.32,
     source: require('../../assets/sounds/wind.mp3'),
   },
   {
@@ -71,7 +71,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '🌊',
     accent: '#7FD6E8',
     tint: 'rgba(80, 184, 212, 0.16)',
-    defaultVolume: 0.52,
+    defaultVolume: 0.38,
     source: require('../../assets/sounds/ocean.mp3'),
   },
   {
@@ -82,16 +82,16 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '🔥',
     accent: '#FFB27A',
     tint: 'rgba(236, 139, 86, 0.17)',
-    defaultVolume: 0.6,
+    defaultVolume: 0.4,
     source: require('../../assets/sounds/fireplace.mp3'),
   },
 ];
 
 export const DEFAULT_AMBIENT_VOLUMES: Record<AmbientSoundId, number> = {
-  rain: 0.55,
-  heavyRain: 0.5,
-  storm: 0.48,
-  wind: 0.5,
-  ocean: 0.52,
-  fireplace: 0.6,
+  rain: 0.42,
+  heavyRain: 0.34,
+  storm: 0.34,
+  wind: 0.32,
+  ocean: 0.38,
+  fireplace: 0.4,
 };

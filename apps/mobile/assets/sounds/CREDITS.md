@@ -27,18 +27,18 @@ Notas de las grabaciones originales:
 Se partió de las previsualizaciones HQ de Freesound (~184 kbps), se decodificaron a WAV estéreo de 44,1 kHz y se procesaron con ffmpeg + Python/NumPy:
 
 1. Recorte de un tramo limpio de cada grabación, sin voces ni eventos ajenos.
-2. Filtro pasa-altos suave para quitar retumbe; en viento, corte de agudos para domar el roce seco del trigo. En lluvia fuerte, atenuación leve de agudos.
+2. Filtro pasa-altos suave para quitar retumbe. Para que la mezcla no canse, se atenuaron los agudos del viento y de la lluvia fuerte, y se aplicó un pasa-bajos suave en viento, lluvia fuerte y fogata.
 3. Loop sin costura con crossfade de potencia constante (4 s; 4,5 s en viento y olas) entre el final y el comienzo del tramo.
-4. Normalización de nivel y control de picos (techo de muestra en -2,5 dBFS).
-5. Codificación MP3 estéreo 192 kbps con cabecera gapless de LAME/Xing.
+4. Nivel pensado para fondo: RMS entre -26,5 y -30 dBFS, techo de muestra en -4 a -4,5 dBFS y volúmenes iniciales bajos. Aun al 100 % la mezcla conserva aire y no satura.
+5. Codificación MP3 estéreo **256 kbps** con cabecera gapless de LAME/Xing, para no sumar más pérdida sobre la fuente.
 
-| Archivo | Inicio en la fuente | Largo del loop | Crossfade | Filtros | RMS resultante |
-| --- | ---: | ---: | ---: | --- | ---: |
-| `rain.mp3` | 60,0 s | 42,0 s | 4,0 s | pasa-altos 90 Hz | -24,2 dBFS |
-| `heavy-rain.mp3` | 4,0 s | 42,0 s | 4,0 s | pasa-altos 50 Hz; agudos -1,5 dB a 6 kHz | -24,3 dBFS |
-| `storm.mp3` | 560,0 s | 48,0 s | 4,0 s | pasa-altos 25 Hz | -24,2 dBFS |
-| `wind.mp3` | 45,0 s | 40,0 s | 4,5 s | pasa-altos 80 Hz; agudos -5 dB a 4,2 kHz | -25,2 dBFS |
-| `ocean.mp3` | 64,0 s | 44,0 s | 4,5 s | pasa-altos 30 Hz | -24,7 dBFS |
-| `fireplace.mp3` | 2,0 s | 38,0 s | 4,0 s | pasa-altos 45 Hz | -27,9 dBFS |
+| Archivo | Inicio en la fuente | Largo del loop | Crossfade | Filtros | RMS resultante | Volumen inicial | Nivel efectivo inicial |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| `rain.mp3` | 60,0 s | 42,0 s | 4,0 s | pasa-altos 90 Hz; agudos -1 dB a 7 kHz | -26,5 dBFS | 42 % | -34,0 dBFS |
+| `heavy-rain.mp3` | 4,0 s | 42,0 s | 4,0 s | pasa-altos 50 Hz; agudos -4 dB a 4,5 kHz; pasa-bajos 16 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
+| `storm.mp3` | 560,0 s | 48,0 s | 4,0 s | pasa-altos 25 Hz; agudos -1,5 dB a 6 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
+| `wind.mp3` | 45,0 s | 40,0 s | 4,5 s | pasa-altos 80 Hz; agudos -6,5 dB a 4 kHz; pasa-bajos 15 kHz | -27,5 dBFS | 32 % | -37,3 dBFS |
+| `ocean.mp3` | 64,0 s | 44,0 s | 4,5 s | pasa-altos 30 Hz; agudos -1,5 dB a 6 kHz | -27,0 dBFS | 38 % | -35,4 dBFS |
+| `fireplace.mp3` | 2,0 s | 38,0 s | 4,0 s | pasa-altos 45 Hz; agudos -2,5 dB a 5 kHz; pasa-bajos 16 kHz | -30,0 dBFS | 40 % | -38,0 dBFS |
 
 Los loops fueron verificados sin silencios ni saltos en el empalme; la duración decodificada coincide exactamente con la longitud esperada (sin retardo de codificador MP3).
