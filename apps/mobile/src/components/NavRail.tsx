@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { colors } from '../theme';
 
-export type TabKey = 'main' | 'focus' | 'stats' | 'profile';
+export type TabKey = 'main' | 'focus' | 'stats' | 'sounds' | 'profile';
 
 /** Espacio libre a la izquierda para que el contenido no quede bajo la píldora. */
 export const NAV_GUTTER = {
@@ -18,6 +18,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'main', label: 'Home' },
   { key: 'focus', label: 'Complete Focus + YouTube' },
   { key: 'stats', label: 'Estadísticas' },
+  { key: 'sounds', label: 'Sonidos' },
   { key: 'profile', label: 'Perfil' },
 ];
 
@@ -60,6 +61,29 @@ function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
           <View style={[styles.bar, { height: 11, backgroundColor: color }]} />
           <View style={[styles.bar, { height: 15, backgroundColor: color }]} />
         </View>
+      </View>
+    );
+  }
+
+  if (tab === 'sounds') {
+    return (
+      <View style={styles.glyph}>
+        <View style={[styles.speakerBox, { backgroundColor: color }]} />
+        <View style={[styles.speakerCone, { borderRightColor: color }]} />
+        <View
+          style={[
+            styles.soundWave,
+            styles.soundWaveInner,
+            { borderTopColor: color, borderRightColor: color },
+          ]}
+        />
+        <View
+          style={[
+            styles.soundWave,
+            styles.soundWaveOuter,
+            { borderTopColor: color, borderRightColor: color },
+          ]}
+        />
       </View>
     );
   }
@@ -252,6 +276,50 @@ const styles = StyleSheet.create({
     height: 3,
     borderRadius: 1,
     marginTop: -0.6,
+  },
+  speakerBox: {
+    position: 'absolute',
+    left: 2,
+    top: 7.4,
+    width: 4,
+    height: 5.2,
+    borderRadius: 1.2,
+  },
+  speakerCone: {
+    position: 'absolute',
+    left: 5,
+    top: 5,
+    width: 0,
+    height: 0,
+    borderTopWidth: 5,
+    borderBottomWidth: 5,
+    borderRightWidth: 6,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+  },
+  soundWave: {
+    position: 'absolute',
+    width: 7,
+    height: 7,
+    borderTopWidth: 1.5,
+    borderRightWidth: 1.5,
+    borderTopColor: 'transparent',
+    borderRightColor: 'transparent',
+    transform: [{ rotate: '45deg' }],
+  },
+  soundWaveInner: {
+    left: 6.4,
+    top: 6.5,
+    borderTopRightRadius: 3,
+  },
+  soundWaveOuter: {
+    left: 6.8,
+    top: 5.3,
+    width: 9.5,
+    height: 9.5,
+    borderTopWidth: 1.4,
+    borderRightWidth: 1.4,
+    borderTopRightRadius: 4,
   },
   bars: {
     height: 16,

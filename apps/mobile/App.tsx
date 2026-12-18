@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { AmbientMixerProvider } from './src/components/AmbientMixerProvider';
 import { AppBackdrop } from './src/components/AppBackdrop';
 import { AuthProvider, useAuth } from './src/components/AuthProvider';
 import { FocusScreen } from './src/components/FocusScreen';
@@ -10,6 +11,7 @@ import { HomeScreen } from './src/components/HomeScreen';
 import { NavRail, type TabKey } from './src/components/NavRail';
 import { ProfileScreen } from './src/components/ProfileScreen';
 import { ServerWakeOverlay } from './src/components/ServerWakeOverlay';
+import { SoundsScreen } from './src/components/SoundsScreen';
 import { StatsScreen } from './src/components/StatsScreen';
 import { usePomodoro } from './src/hooks/usePomodoro';
 
@@ -52,6 +54,7 @@ function AppShell() {
         ) : null}
         {tab === 'focus' ? <FocusScreen pomodoro={pomodoro} /> : null}
         {tab === 'stats' ? <StatsScreen /> : null}
+        {tab === 'sounds' ? <SoundsScreen /> : null}
         {tab === 'profile' ? <ProfileScreen onNavigate={setTab} /> : null}
       </AppBackdrop>
     </SafeAreaView>
@@ -62,9 +65,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <View style={styles.root}>
-        <AuthProvider>
-          <AppShell />
-        </AuthProvider>
+        <AmbientMixerProvider>
+          <AuthProvider>
+            <AppShell />
+          </AuthProvider>
+        </AmbientMixerProvider>
         <ServerWakeOverlay />
       </View>
     </SafeAreaProvider>

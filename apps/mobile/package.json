@@ -9,6 +9,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "build:web": "expo export --platform web",
+    "sounds:generate": "node ./scripts/generate-ambient-sounds.mjs",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit"
   },
@@ -16,6 +17,7 @@
     "@expo/metro-runtime": "~58.0.17",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.0.23",
+    "expo-audio": "~58.0.12",
     "expo-keep-awake": "~58.0.3",
     "expo-secure-store": "~58.0.2",
     "expo-status-bar": "~58.0.4",
