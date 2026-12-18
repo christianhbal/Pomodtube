@@ -149,22 +149,32 @@ function localDayKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+/** Minutos de foco necesarios en un día para activar la racha diaria. */
+export const STREAK_MINUTES_PER_DAY = 30;
+export const STREAK_MIN_SECONDS = STREAK_MINUTES_PER_DAY * 60;
+
 /**
- * Racha diaria actual: días seguidos con al menos una sesión de foco.
- * Si hoy todavía no hubo sesión, la racha sigue viva cuando ayer sí la hubo;
- * recién se corta al terminar un día completo sin foco.
+ * Racha diaria actual: días seguidos con al menos 30 minutos de foco.
+ * Si hoy todavía no se llegó a los 30 minutos, la racha sigue viva cuando ayer
+ * sí se cumplió; recién se corta al terminar un día completo sin ese mínimo.
  */
 export function getDailyStreak(
   sessions: StudySession[],
   now = new Date(),
 ): DailyStreak {
-  const activeDays = new Set<string>();
+  const secondsByDay = new Map<string, number>();
 
   for (const session of sessions) {
     if (session.phase !== 'focus' || session.durationSeconds <= 0) continue;
     const ended = new Date(session.endedAt);
     if (Number.isNaN(ended.getTime())) continue;
-    activeDays.add(localDayKey(ended));
+    const key = localDayKey(ended);
+    secondsByDay.set(key, (secondsByDay.get(key) ?? 0) + session.durationSeconds);
+  }
+
+  const activeDays = new Set<string>();
+  for (const [key, seconds] of secondsByDay) {
+    if (seconds >= STREAK_MIN_SECONDS) activeDays.add(key);
   }
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());

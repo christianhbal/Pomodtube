@@ -5,16 +5,14 @@ type Props = {
   compact?: boolean;
 };
 
-/** Frase del día arriba a la derecha (precargada, rota por fecha). */
+/** Frase del día arriba a la derecha, con su autor famoso y sin rótulo extra. */
 export function DailyQuote({ compact = false }: Props) {
   const quote = getDailyQuote();
-  const meta = compact
-    ? 'Frase del día'
-    : `${todayLabel()} · Frase del día`;
+  const meta = compact ? null : todayLabel();
 
   return (
     <View style={[styles.wrap, compact ? styles.compact : styles.wide]}>
-      <Text style={styles.meta}>{meta}</Text>
+      {meta ? <Text style={styles.meta}>{meta}</Text> : null}
       <Text style={[styles.text, compact && styles.textCompact]}>
         “{quote.text}”
       </Text>

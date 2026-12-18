@@ -1,5 +1,8 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useDailyStreak } from '../hooks/useDailyStreak';
+import { glass } from '../theme';
+import { StreakInfoModal } from './StreakInfoModal';
 
 const FLAME = require('../../assets/flame.png');
 
@@ -10,49 +13,66 @@ type Props = {
 /** Widget de abajo a la izquierda en Home: racha diaria de sesiones de foco. */
 export function DailyStreakCard({ narrow = false }: Props) {
   const { count, activeToday } = useDailyStreak();
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const title =
     count === 0
-      ? 'Empezá una sesión'
+      ? 'Empezá tu racha'
       : count === 1
         ? '1 día de racha'
         : `${count} días seguidos`;
   const hint =
     count === 0
-      ? 'Tu racha diaria empieza hoy.'
+      ? 'Estudiá 30 minutos hoy para empezar.'
       : activeToday
         ? 'Hoy ya cuenta. Seguí así.'
-        : 'Completá una sesión hoy para no cortarla.';
+        : 'Estudiá 30 minutos hoy para no cortarla.';
 
   return (
-    <View
-      style={[styles.card, narrow && styles.cardNarrow]}
-      accessible
-      accessibilityLabel={`Racha diaria: ${title}. ${hint}`}
-    >
-      <View style={[styles.tile, activeToday && styles.tileActive]}>
-        <Image
-          source={FLAME}
-          style={[
-            styles.flame,
-            {
-              tintColor: activeToday
-                ? '#86E3A1'
-                : 'rgba(255,255,255,0.66)',
-            },
+    <>
+      <View style={[styles.card, narrow && styles.cardNarrow]}>
+        <View style={[styles.tile, activeToday && styles.tileActive]}>
+          <Image
+            source={FLAME}
+            style={[
+              styles.flame,
+              {
+                tintColor: activeToday
+                  ? '#86E3A1'
+                  : 'rgba(255,255,255,0.66)',
+              },
+            ]}
+            resizeMode="contain"
+          />
+        </View>
+
+        <View style={styles.text}>
+          <Text style={styles.eyebrow}>Racha diaria</Text>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
+          <Text style={styles.hint}>{hint}</Text>
+        </View>
+
+        <Pressable
+          onPress={() => setInfoOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Información sobre la racha diaria"
+          hitSlop={10}
+          style={({ pressed }) => [
+            styles.infoButton,
+            pressed && styles.infoPressed,
           ]}
-          resizeMode="contain"
-        />
+        >
+          <Text style={styles.infoText}>i</Text>
+        </Pressable>
       </View>
 
-      <View style={styles.text}>
-        <Text style={styles.eyebrow}>Racha diaria</Text>
-        <Text style={styles.title} numberOfLines={1}>
-          {title}
-        </Text>
-        <Text style={styles.hint}>{hint}</Text>
-      </View>
-    </View>
+      <StreakInfoModal
+        visible={infoOpen}
+        onClose={() => setInfoOpen(false)}
+      />
+    </>
   );
 }
 
@@ -115,6 +135,26 @@ const styles = StyleSheet.create({
   hint: {
     color: 'rgba(255,255,255,0.62)',
     fontSize: 11,
+    lineHeight: 15,
+  },
+  infoButton: {
+    width: 26,
+    height: 26,
+    flexShrink: 0,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: glass.field,
+    borderWidth: 1,
+    borderColor: 'rgba(156, 203, 255, 0.34)',
+  },
+  infoPressed: {
+    opacity: 0.7,
+  },
+  infoText: {
+    color: glass.accent,
+    fontSize: 12.5,
+    fontWeight: '700',
     lineHeight: 15,
   },
 });

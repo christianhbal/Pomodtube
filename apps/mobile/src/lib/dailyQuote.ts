@@ -4,17 +4,10 @@ export type DailyQuote = {
 };
 
 /**
- * Frases precargadas: rotan una por día según la fecha local.
- * No usa red, API key ni cuota, así que funciona igual sin conexión y para
- * cualquier cantidad de usuarios.
+ * Frases precargadas de personas reconocidas: rotan una por día según la fecha
+ * local. No usa red, API key ni cuota, así que funciona igual sin conexión.
  */
 const QUOTES: DailyQuote[] = [
-  { text: 'La constancia vence al talento.', author: 'Proverbio' },
-  { text: 'Poco a poco se va lejos.', author: 'Proverbio' },
-  { text: 'Hacé una cosa por vez.', author: 'Focora' },
-  { text: 'Un poco cada día también es avanzar.', author: 'Focora' },
-  { text: 'El foco empieza con una sola sesión.', author: 'Focora' },
-  { text: 'Hacé menos, pero hacelo con atención.', author: 'Focora' },
   {
     text: 'La disciplina es el puente entre las metas y los logros.',
     author: 'Jim Rohn',
@@ -28,27 +21,101 @@ const QUOTES: DailyQuote[] = [
     text: 'La mejor manera de predecir el futuro es crearlo.',
     author: 'Peter Drucker',
   },
-  { text: 'Cada minuto de foco te acerca a lo que querés.', author: 'Focora' },
-  { text: 'No es falta de tiempo, es falta de foco.', author: 'Focora' },
-  { text: 'Empezar ya es la mitad del camino.', author: 'Focora' },
-  { text: 'La calma también es productiva.', author: 'Focora' },
-  { text: 'Hoy cuenta: una sesión a la vez.', author: 'Focora' },
-  { text: 'El progreso se construye en silencio.', author: 'Focora' },
-  { text: 'Lo hecho con calma dura más.', author: 'Focora' },
-  { text: 'La lluvia también acompaña.', author: 'Focora' },
-  { text: 'Terminar lo que empezás también entrena el foco.', author: 'Focora' },
-  { text: 'El descanso es parte del trabajo.', author: 'Focora' },
-  { text: 'Concentrarse es elegir qué ignorar.', author: 'Focora' },
-  { text: 'Tu ritmo, tus reglas.', author: 'Focora' },
-  { text: 'Menos ruido, más presencia.', author: 'Focora' },
-  { text: 'Si te distraés, volvé. Sin culpa.', author: 'Focora' },
-  { text: 'Cada sesión deja huella.', author: 'Focora' },
-  { text: 'Avanza tranquilo, pero avanza.', author: 'Focora' },
-  { text: 'El tiempo que cuidás te devuelve foco.', author: 'Focora' },
-  { text: 'Ordená tu mente y el resto sigue.', author: 'Focora' },
-  { text: 'Hoy es un buen día para empezar.', author: 'Focora' },
-  { text: 'La paciencia también suma.', author: 'Focora' },
-  { text: 'Elegí una prioridad y dale tiempo.', author: 'Focora' },
+  {
+    text: 'No es que tengamos poco tiempo, sino que perdemos mucho de él.',
+    author: 'Séneca',
+  },
+  {
+    text: 'El que tiene un porqué para vivir puede soportar casi cualquier cómo.',
+    author: 'Friedrich Nietzsche',
+  },
+  {
+    text: 'El futuro pertenece a quienes creen en la belleza de sus sueños.',
+    author: 'Eleanor Roosevelt',
+  },
+  {
+    text: 'La educación es el arma más poderosa que puedes usar para cambiar el mundo.',
+    author: 'Nelson Mandela',
+  },
+  {
+    text: 'La única forma de hacer un gran trabajo es amar lo que haces.',
+    author: 'Steve Jobs',
+  },
+  {
+    text: 'El genio es un uno por ciento de inspiración y un noventa y nueve por ciento de transpiración.',
+    author: 'Thomas Edison',
+  },
+  {
+    text: 'Nunca consideres el estudio como una obligación, sino como una oportunidad para penetrar en el bello y maravilloso mundo del saber.',
+    author: 'Albert Einstein',
+  },
+  {
+    text: 'Un viaje de mil millas comienza con un paso.',
+    author: 'Lao-Tsé',
+  },
+  {
+    text: 'No cuentes los días, haz que los días cuenten.',
+    author: 'Muhammad Ali',
+  },
+  {
+    text: 'La imaginación es más importante que el conocimiento.',
+    author: 'Albert Einstein',
+  },
+  {
+    text: 'Nada en la vida debe ser temido, solo comprendido.',
+    author: 'Marie Curie',
+  },
+  {
+    text: 'El arte de vencer se aprende en las derrotas.',
+    author: 'Simón Bolívar',
+  },
+  {
+    text: 'Nunca es tarde para ser lo que podrías haber sido.',
+    author: 'George Eliot',
+  },
+  {
+    text: 'Vivir es la cosa más rara del mundo; la mayoría de la gente solo existe.',
+    author: 'Oscar Wilde',
+  },
+  {
+    text: 'La esperanza es el sueño del hombre despierto.',
+    author: 'Aristóteles',
+  },
+  { text: 'Pienso, luego existo.', author: 'René Descartes' },
+  { text: 'Solo sé que no sé nada.', author: 'Sócrates' },
+  { text: 'El conocimiento es poder.', author: 'Francis Bacon' },
+  {
+    text: 'Actuar es fácil, pensar es difícil; actuar según se piensa es aún más difícil.',
+    author: 'Johann Wolfgang von Goethe',
+  },
+  {
+    text: 'No hay viento favorable para el que no sabe a dónde va.',
+    author: 'Séneca',
+  },
+  {
+    text: 'La vida es lo que pasa cuando estás ocupado haciendo otros planes.',
+    author: 'John Lennon',
+  },
+  {
+    text: 'No importa lo lento que vayas, mientras no te detengas.',
+    author: 'Confucio',
+  },
+  {
+    text: 'Lo que no me mata me hace más fuerte.',
+    author: 'Friedrich Nietzsche',
+  },
+  {
+    text: 'El hombre que mueve montañas empieza arrastrando pequeñas piedras.',
+    author: 'Confucio',
+  },
+  {
+    text: 'Si crees que la educación es cara, prueba con la ignorancia.',
+    author: 'Derek Bok',
+  },
+  {
+    text: 'La mente es todo. En lo que piensas te conviertes.',
+    author: 'Buda',
+  },
 ];
 
 function dayNumber(now: Date): number {
