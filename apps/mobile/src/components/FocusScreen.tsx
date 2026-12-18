@@ -28,14 +28,14 @@ export function FocusScreen({ pomodoro }: Props) {
     >
       <View style={[styles.header, narrow && styles.headerNarrow]}>
         <View style={styles.headerText}>
-          <Text style={styles.eyebrow}>Complete Focus</Text>
+          <Text style={styles.eyebrow}>Complete Focus + YouTube</Text>
           <Text style={[styles.title, narrow && styles.titleNarrow]}>
-            Tu espacio de trabajo
+            Tu espacio de trabajo completo
           </Text>
         </View>
         {!narrow ? (
           <Text style={styles.hint}>
-            Video, objetivos y temporizador en un solo lugar.
+            Video, objetivos, estadísticas y temporizador en un solo lugar.
           </Text>
         ) : null}
       </View>

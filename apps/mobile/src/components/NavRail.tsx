@@ -15,8 +15,8 @@ export const NAV_GUTTER = {
 } as const;
 
 const TABS: { key: TabKey; label: string }[] = [
-  { key: 'main', label: 'Main' },
-  { key: 'focus', label: 'Complete Focus' },
+  { key: 'main', label: 'Home' },
+  { key: 'focus', label: 'Complete Focus + YouTube' },
   { key: 'stats', label: 'Estadísticas' },
   { key: 'profile', label: 'Perfil' },
 ];
@@ -31,14 +31,10 @@ function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
   if (tab === 'main') {
     return (
       <View style={styles.glyph}>
-        <View style={styles.grid}>
-          {[0, 1, 2, 3].map((cell) => (
-            <View
-              key={cell}
-              style={[styles.gridCell, { borderColor: color }]}
-            />
-          ))}
+        <View style={styles.houseRoofClip}>
+          <View style={[styles.houseRoof, { borderColor: color }]} />
         </View>
+        <View style={[styles.houseBody, { borderColor: color }]} />
       </View>
     );
   }
@@ -46,9 +42,11 @@ function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
   if (tab === 'focus') {
     return (
       <View style={styles.glyph}>
-        <View style={[styles.clockRing, { borderColor: color }]}>
-          <View style={[styles.clockMinute, { backgroundColor: color }]} />
-          <View style={[styles.clockHour, { backgroundColor: color }]} />
+        <View style={[styles.videoFrame, { borderColor: color }]}>
+          <View style={[styles.playTriangle, { borderLeftColor: color }]} />
+        </View>
+        <View style={[styles.videoClock, { borderColor: color }]}>
+          <View style={[styles.videoClockHand, { backgroundColor: color }]} />
         </View>
       </View>
     );
@@ -186,41 +184,74 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  grid: {
-    width: 15,
-    height: 15,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignContent: 'space-between',
+  houseRoofClip: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 20,
+    height: 10,
+    overflow: 'hidden',
   },
-  gridCell: {
-    width: 6.2,
-    height: 6.2,
-    borderWidth: 1.5,
-    borderRadius: 1.8,
+  houseRoof: {
+    position: 'absolute',
+    top: 4.5,
+    left: 4.5,
+    width: 11,
+    height: 11,
+    borderTopWidth: 1.7,
+    borderLeftWidth: 1.7,
+    borderTopLeftRadius: 1.5,
+    transform: [{ rotate: '45deg' }],
   },
-  clockRing: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+  houseBody: {
+    position: 'absolute',
+    top: 8.8,
+    left: 3.4,
+    width: 13.2,
+    height: 9.4,
+    borderLeftWidth: 1.7,
+    borderRightWidth: 1.7,
+    borderBottomWidth: 1.7,
+    borderBottomLeftRadius: 2.2,
+    borderBottomRightRadius: 2.2,
+  },
+  videoFrame: {
+    width: 19,
+    height: 14,
+    marginTop: -2.4,
+    marginLeft: -1.2,
     borderWidth: 1.6,
+    borderRadius: 4.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  clockMinute: {
-    position: 'absolute',
-    width: 1.6,
-    height: 5,
-    borderRadius: 1,
-    top: 2.4,
+  playTriangle: {
+    width: 0,
+    height: 0,
+    marginLeft: 1.6,
+    borderTopWidth: 3.2,
+    borderBottomWidth: 3.2,
+    borderLeftWidth: 5.2,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
   },
-  clockHour: {
+  videoClock: {
     position: 'absolute',
-    width: 4.6,
-    height: 1.6,
+    right: -0.5,
+    bottom: 0.5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    borderWidth: 1.4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0B1420',
+  },
+  videoClockHand: {
+    width: 1.3,
+    height: 3,
     borderRadius: 1,
-    right: 2.4,
+    marginTop: -0.6,
   },
   bars: {
     height: 16,

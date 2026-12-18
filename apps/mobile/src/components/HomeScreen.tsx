@@ -11,9 +11,13 @@ import {
   View,
 } from 'react-native';
 import type { PomodoroApi } from '../hooks/usePomodoro';
+import { todayLabel } from '../lib/dailyQuote';
 import { colors, radius } from '../theme';
 import { useAuth } from './AuthProvider';
 import { BrandLogo } from './BrandLogo';
+import { DailyQuote } from './DailyQuote';
+import { DailyStreakCard } from './DailyStreakCard';
+import { HomeTimerCard } from './HomeTimerCard';
 import type { TabKey } from './NavRail';
 
 const RAIN_IMAGES = [
@@ -25,20 +29,6 @@ const RAIN_IMAGES = [
 const ROTATE_MS = 9000;
 const useNativeDriver = Platform.OS !== 'web';
 
-function formatClock(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-}
-
-function todayLabel(): string {
-  return new Intl.DateTimeFormat('es-AR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date());
-}
-
 type Props = {
   pomodoro: PomodoroApi;
   onNavigate: (tab: TabKey) => void;
@@ -48,6 +38,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
   const auth = useAuth();
   const { width, height } = useWindowDimensions();
   const narrow = width < 760;
+  const wideHero = width >= 1060;
   const [index, setIndex] = useState(0);
   const [fade] = useState(() => new Animated.Value(1));
 
@@ -70,8 +61,6 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
     return () => clearInterval(id);
   }, [fade]);
 
-  const timerRunning = pomodoro.running || pomodoro.tryhard.running;
-  const shown = pomodoro.mode === 'tryhard' ? pomodoro.tryhard.elapsed : pomodoro.remaining;
   const name =
     auth.user?.displayName?.trim() ||
     auth.user?.email?.split('@')[0] ||
@@ -100,91 +89,80 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.top}>
-          <BrandLogo onDark size={38} />
-          <Text style={styles.date} numberOfLines={1}>
-            {todayLabel()}
-          </Text>
+          <BrandLogo onDark size={narrow ? 52 : 68} />
+          {narrow ? (
+            <Text style={styles.date} numberOfLines={1}>
+              {todayLabel()}
+            </Text>
+          ) : (
+            <DailyQuote />
+          )}
         </View>
 
-        <View style={styles.hero}>
-          <Text style={styles.eyebrow}>{greeting}</Text>
-          <Text style={[styles.title, narrow && styles.titleNarrow]}>
-            Encontrá tu foco,{'\n'}sin ruido.
-          </Text>
-          <Text style={styles.subtitle}>
-            Pomodoro, videos de YouTube y lluvia para acompañar tus horas de
-            estudio.
-          </Text>
+        {narrow ? <DailyQuote compact /> : null}
 
-          <View style={styles.actions}>
-            <Pressable
-              onPress={() => onNavigate('focus')}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.primary,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.primaryText}>
-                {timerRunning ? 'Seguir mi foco' : 'Empezar a enfocar'}
-              </Text>
-            </Pressable>
+        <View
+          style={[styles.heroRow, !wideHero && styles.heroRowStacked]}
+        >
+          <View style={[styles.hero, !wideHero && styles.heroStacked]}>
+            <Text style={styles.eyebrow}>{greeting}</Text>
+            <Text style={[styles.title, narrow && styles.titleNarrow]}>
+              Encontrá tu foco,{'\n'}sin ruido.
+            </Text>
+            <Text style={styles.subtitle}>
+              Pomodoro, videos de YouTube y lluvia para acompañar tus horas de
+              estudio.
+            </Text>
 
-            <Pressable
-              onPress={() => onNavigate('stats')}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.secondary,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.secondaryText}>Ver estadísticas</Text>
-            </Pressable>
-          </View>
+            <View style={styles.actions}>
+              <Pressable
+                onPress={() => onNavigate('focus')}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.primary,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.primaryText}>
+                  Abrir Complete Focus + YouTube
+                </Text>
+              </Pressable>
 
-          {timerRunning ? (
-            <View style={styles.livePill}>
-              <View style={styles.liveDot} />
-              <Text style={styles.liveText}>
-                {pomodoro.mode === 'tryhard' ? 'Focus' : 'Pomodoro'} en curso ·{' '}
-                {formatClock(shown)}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        <View style={styles.bottom}>
-          <View style={styles.cards}>
-            <View style={styles.card}>
-              <Text style={styles.cardLabel}>Sesión</Text>
-              <Text style={styles.cardValue}>
-                {timerRunning ? formatClock(shown) : '25 min'}
-              </Text>
-              <Text style={styles.cardHint}>
-                {timerRunning ? 'Seguí donde quedaste' : 'Pomodoro clásico'}
-              </Text>
-            </View>
-
-            <View style={styles.card}>
-              <Text style={styles.cardLabel}>Ambiente</Text>
-              <Text style={styles.cardValue}>Lluvia</Text>
-              <Text style={styles.cardHint}>Imágenes que rotan solas</Text>
-            </View>
-
-            <View style={styles.card}>
-              <Text style={styles.cardLabel}>Video</Text>
-              <Text style={styles.cardValue}>YouTube</Text>
-              <Text style={styles.cardHint}>Tus videos y sugerencias</Text>
+              <Pressable
+                onPress={() => onNavigate('stats')}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.secondary,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.secondaryText}>Ver estadísticas</Text>
+              </Pressable>
             </View>
           </View>
 
-          <View style={styles.dots}>
-            {RAIN_IMAGES.map((_, dot) => (
-              <View
-                key={dot}
-                style={[styles.dot, dot === index && styles.dotActive]}
-              />
-            ))}
+          <HomeTimerCard
+            pomodoro={pomodoro}
+            wide={wideHero}
+            onOpenFocus={() => onNavigate('focus')}
+          />
+        </View>
+
+        <View style={[styles.bottomRow, narrow && styles.bottomRowNarrow]}>
+          <DailyStreakCard narrow={narrow} />
+
+          <View style={[styles.rainMeta, narrow && styles.rainMetaNarrow]}>
+            {!narrow ? (
+              <Text style={styles.rainMetaText}>Lluvia · 3 escenas</Text>
+            ) : null}
+            <View style={styles.dots}>
+              {RAIN_IMAGES.map((_, dot) => (
+                <View
+                  key={dot}
+                  style={[styles.dot, dot === index && styles.dotActive]}
+                />
+              ))}
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -218,31 +196,47 @@ const styles = StyleSheet.create({
     paddingHorizontal: 44,
     paddingLeft: 104,
     paddingVertical: 28,
-    gap: 36,
+    gap: 28,
   },
   contentNarrow: {
     paddingHorizontal: 18,
     paddingLeft: 70,
-    paddingVertical: 20,
-    gap: 24,
+    paddingVertical: 18,
+    gap: 18,
   },
   top: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 16,
   },
   date: {
     flexShrink: 1,
-    color: 'rgba(255,255,255,0.68)',
-    fontSize: 11,
-    letterSpacing: 0.8,
-    textTransform: 'capitalize',
+    color: 'rgba(255,255,255,0.62)',
+    fontSize: 10.5,
+    letterSpacing: 0.6,
+    marginTop: 4,
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 36,
+  },
+  heroRowStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 20,
   },
   hero: {
+    flex: 1,
+    maxWidth: 650,
+    gap: 14,
+  },
+  heroStacked: {
+    flex: 0,
     width: '100%',
     maxWidth: 720,
-    gap: 14,
   },
   eyebrow: {
     color: 'rgba(255,255,255,0.68)',
@@ -305,63 +299,31 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.8,
   },
-  livePill: {
-    alignSelf: 'flex-start',
+  bottomRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 20,
+  },
+  bottomRowNarrow: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 12,
+  },
+  rainMeta: {
+    alignItems: 'flex-end',
     gap: 8,
-    marginTop: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radius.pill,
-    backgroundColor: 'rgba(8,18,31,0.38)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
+    paddingBottom: 4,
   },
-  liveDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: colors.short,
+  rainMetaNarrow: {
+    alignItems: 'flex-end',
   },
-  liveText: {
-    color: 'rgba(255,255,255,0.86)',
-    fontSize: 12,
-  },
-  bottom: {
-    gap: 14,
-  },
-  cards: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  card: {
-    flexGrow: 1,
-    flexBasis: 160,
-    maxWidth: 260,
-    paddingHorizontal: 15,
-    paddingVertical: 13,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    backgroundColor: 'rgba(9, 20, 34, 0.36)',
-    gap: 3,
-  },
-  cardLabel: {
-    color: 'rgba(255,255,255,0.55)',
-    fontSize: 10,
-    letterSpacing: 1,
+  rainMetaText: {
+    color: 'rgba(255,255,255,0.48)',
+    fontSize: 9.5,
+    fontWeight: '600',
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
-  },
-  cardValue: {
-    color: colors.onAccent,
-    fontSize: 17,
-    fontWeight: '500',
-  },
-  cardHint: {
-    color: 'rgba(255,255,255,0.6)',
-    fontSize: 11,
   },
   dots: {
     flexDirection: 'row',

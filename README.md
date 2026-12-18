@@ -12,10 +12,13 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │   ├── vercel.json   # Build web + headers de seguridad
 │   │   └── src/
 │   │       ├── components/
-│   │       │   ├── NavRail.tsx           # Menú lateral flotante (Main, Focus, Stats, Perfil)
+│   │       │   ├── NavRail.tsx           # Menú lateral flotante (Home, Focus + YouTube, Stats, Perfil)
 │   │       │   ├── BrandLogo.tsx         # Logo principal + nombre Focora
-│   │       │   ├── HomeScreen.tsx        # Main con imágenes de lluvia rotativas
-│   │       │   ├── FocusScreen.tsx       # Complete Focus (layout actual)
+│   │       │   ├── HomeScreen.tsx        # Home con lluvia rotativa, timer, racha y frase
+│   │       │   ├── HomeTimerCard.tsx     # Pomodoro y Focus funcionales en Home
+│   │       │   ├── DailyStreakCard.tsx   # Racha diaria de foco (abajo a la izquierda)
+│   │       │   ├── DailyQuote.tsx        # Frase del día (arriba a la derecha)
+│   │       │   ├── FocusScreen.tsx       # Complete Focus + YouTube (layout actual)
 │   │       │   ├── StatsScreen.tsx       # Pestaña de estadísticas
 │   │       │   ├── ProfileScreen.tsx     # Editar cuenta y eliminar cuenta
 │   │       │   ├── AuthPanel.tsx         # Login / registro
@@ -31,9 +34,11 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │       ├── hooks/
 │   │       │   ├── usePomodoro.ts        # Motor del timer (timestamp)
 │   │       │   ├── useFocusBackground.ts
+│   │       │   ├── useDailyStreak.ts     # Racha desde el historial de sesiones
 │   │       │   └── useWeeklyStats.ts
 │   │       ├── lib/
 │   │       │   ├── auth.ts               # Cliente de auth, perfil y tokens
+│   │       │   ├── dailyQuote.ts         # Frases precargadas que rotan por fecha
 │   │       │   ├── youtube.ts            # Parseo y validación de URLs
 │   │       │   ├── youtubeSuggestions.ts # Backend + historial / lista curada
 │   │       │   ├── focusBackground.ts    # Fondo sincronizado por cuenta
@@ -107,13 +112,21 @@ El registro pide el `SIGNUP_CODE` configurado en el backend.
 El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
 que se camufla con el fondo. Tiene cuatro pestañas con iconos:
 
-- **Main**: portada con tres escenas de lluvia que rotan solas y accesos a
-  Complete Focus y Estadísticas.
-- **Complete Focus**: el layout de trabajo de siempre (video, sugerencias,
-  estadísticas, objetivos y timer). El timer sigue corriendo al cambiar de
-  pestaña.
+- **Home** (casa): portada con logo grande, tres escenas de lluvia que rotan
+  solas, **frase del día** arriba a la derecha, **racha diaria** abajo a la
+  izquierda y un **Pomodoro / Focus funcional** que comparte el motor del timer
+  con Complete Focus. Desde ahí también se abre Complete Focus + YouTube o
+  Estadísticas.
+- **Complete Focus + YouTube** (pantalla con play y reloj): el layout de
+  trabajo completo con video, sugerencias, estadísticas, objetivos y timer. El
+  timer sigue corriendo al cambiar de pestaña.
 - **Estadísticas**: la vista completa de promedios y minutos de foco.
 - **Perfil**: datos de la cuenta y eliminación.
+
+La **frase del día** se elige de una lista precargada (`dailyQuote.ts`) según
+la fecha local: no consulta Google ni usa API key, cuota o red. La **racha
+diaria** cuenta días consecutivos con al menos una sesión de foco; si hoy
+todavía no hubo sesión pero ayer sí, la racha sigue viva hasta terminar el día.
 
 ### Perfil y cuenta
 
@@ -136,8 +149,12 @@ El logo principal es el reloj con lluvia, sector verde y play:
 - `brand/focora-icon.svg` / `.png`: versión a sangre para iconos.
 - `apps/mobile/assets/icon.png`, `favicon.png` y `splash-icon.png`: iconos de la
   app generados desde el logo nuevo.
-- `BrandLogo.tsx`: muestra el icono principal junto al nombre `focora` en Main.
-- `NavRail.tsx`: menú flotante solo con iconos para no tapar el fondo.
+- `apps/mobile/assets/flame.png`: llama (tintable) del widget de racha diaria.
+- `BrandLogo.tsx`: muestra el icono principal junto al nombre `focora`; en Home
+  se usa grande (68 px en escritorio, 52 px en pantallas angostas) para que se
+  vean los detalles.
+- `NavRail.tsx`: menú flotante solo con iconos (casa, video con play + reloj,
+  barras y perfil) para no tapar el fondo.
 
 ## Sugerencias de YouTube (sin buscador)
 

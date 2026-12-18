@@ -64,8 +64,8 @@ export function AuthPanel() {
           {isRegister ? 'Creá tu cuenta' : 'Iniciá sesión'}
         </Text>
         <Text style={styles.hint}>
-          El timer funciona sin cuenta. Entrá para ver YouTube y tus
-          estadísticas.
+          El timer funciona sin cuenta. Entrá para desbloquear YouTube,
+          objetivos y estadísticas.
         </Text>
 
         <View style={styles.tabs}>

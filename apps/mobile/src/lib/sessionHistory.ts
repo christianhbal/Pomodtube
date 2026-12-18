@@ -22,6 +22,13 @@ export type DayStat = {
 
 export type StatsRange = 'week' | 'month';
 
+export type DailyStreak = {
+  /** Días consecutivos con al menos una sesión de foco. */
+  count: number;
+  /** Si hoy ya tiene una sesión de foco (la racha está activa hoy). */
+  activeToday: boolean;
+};
+
 const DAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 let cache: StudySession[] | null = null;
@@ -136,6 +143,57 @@ function isSameDay(a: Date, b: Date): boolean {
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate()
   );
+}
+
+function localDayKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Racha diaria actual: días seguidos con al menos una sesión de foco.
+ * Si hoy todavía no hubo sesión, la racha sigue viva cuando ayer sí la hubo;
+ * recién se corta al terminar un día completo sin foco.
+ */
+export function getDailyStreak(
+  sessions: StudySession[],
+  now = new Date(),
+): DailyStreak {
+  const activeDays = new Set<string>();
+
+  for (const session of sessions) {
+    if (session.phase !== 'focus' || session.durationSeconds <= 0) continue;
+    const ended = new Date(session.endedAt);
+    if (Number.isNaN(ended.getTime())) continue;
+    activeDays.add(localDayKey(ended));
+  }
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayKey = localDayKey(today);
+  const activeToday = activeDays.has(todayKey);
+
+  let cursor = today;
+  if (!activeToday) {
+    cursor = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - 1,
+    );
+    if (!activeDays.has(localDayKey(cursor))) {
+      return { count: 0, activeToday: false };
+    }
+  }
+
+  let count = 0;
+  while (activeDays.has(localDayKey(cursor))) {
+    count += 1;
+    cursor = new Date(
+      cursor.getFullYear(),
+      cursor.getMonth(),
+      cursor.getDate() - 1,
+    );
+  }
+
+  return { count, activeToday };
 }
 
 /** Minutos de foco cuyo `endedAt` cae dentro del rango. */
