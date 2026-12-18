@@ -1,8 +1,4 @@
-import { useEffect, useState } from 'react';
 import {
-  Animated,
-  Image,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,21 +9,13 @@ import {
 import type { PomodoroApi } from '../hooks/usePomodoro';
 import { todayLabel } from '../lib/dailyQuote';
 import { colors, radius } from '../theme';
+import { RAIN_SCENE_COUNT, useRainSceneIndex } from './AppBackdrop';
 import { useAuth } from './AuthProvider';
 import { BrandLogo } from './BrandLogo';
 import { DailyQuote } from './DailyQuote';
 import { DailyStreakCard } from './DailyStreakCard';
 import { HomeTimerCard } from './HomeTimerCard';
 import type { TabKey } from './NavRail';
-
-const RAIN_IMAGES = [
-  require('../../assets/rain/rain-1.png'),
-  require('../../assets/rain/rain-2.png'),
-  require('../../assets/rain/rain-3.png'),
-];
-
-const ROTATE_MS = 9000;
-const useNativeDriver = Platform.OS !== 'web';
 
 type Props = {
   pomodoro: PomodoroApi;
@@ -39,27 +27,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
   const { width, height } = useWindowDimensions();
   const narrow = width < 760;
   const wideHero = width >= 1060;
-  const [index, setIndex] = useState(0);
-  const [fade] = useState(() => new Animated.Value(1));
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      Animated.timing(fade, {
-        toValue: 0,
-        duration: 850,
-        useNativeDriver,
-      }).start(() => {
-        setIndex((current) => (current + 1) % RAIN_IMAGES.length);
-        Animated.timing(fade, {
-          toValue: 1,
-          duration: 1100,
-          useNativeDriver,
-        }).start();
-      });
-    }, ROTATE_MS);
-
-    return () => clearInterval(id);
-  }, [fade]);
+  const sceneIndex = useRainSceneIndex();
 
   const name =
     auth.user?.displayName?.trim() ||
@@ -69,16 +37,6 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
 
   return (
     <View style={styles.screen}>
-      <Animated.View style={[styles.background, { opacity: fade }]}>
-        <Image
-          source={RAIN_IMAGES[index]}
-          style={styles.backgroundImage}
-          resizeMode="cover"
-        />
-      </Animated.View>
-
-      <View style={styles.shade} pointerEvents="none" />
-
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
@@ -101,10 +59,8 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
 
         {narrow ? <DailyQuote compact /> : null}
 
-        <View
-          style={[styles.heroRow, !wideHero && styles.heroRowStacked]}
-        >
-          <View style={[styles.hero, !wideHero && styles.heroStacked]}>
+        <View style={styles.heroRow}>
+          <View style={styles.hero}>
             <Text style={styles.eyebrow}>{greeting}</Text>
             <Text style={[styles.title, narrow && styles.titleNarrow]}>
               Encontrá tu foco,{'\n'}sin ruido.
@@ -156,10 +112,10 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
               <Text style={styles.rainMetaText}>Lluvia · 3 escenas</Text>
             ) : null}
             <View style={styles.dots}>
-              {RAIN_IMAGES.map((_, dot) => (
+              {Array.from({ length: RAIN_SCENE_COUNT }, (_, dot) => (
                 <View
                   key={dot}
-                  style={[styles.dot, dot === index && styles.dotActive]}
+                  style={[styles.dot, dot === sceneIndex && styles.dotActive]}
                 />
               ))}
             </View>
@@ -173,19 +129,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.videoBg,
     overflow: 'hidden',
-  },
-  background: {
-    ...StyleSheet.absoluteFill,
-  },
-  backgroundImage: {
-    width: '100%',
-    height: '100%',
-  },
-  shade: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(8, 18, 31, 0.42)',
   },
   scroll: {
     flex: 1,
@@ -218,31 +162,21 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   heroRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 36,
-  },
-  heroRowStacked: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 20,
+    gap: 26,
   },
   hero: {
-    flex: 1,
-    maxWidth: 650,
-    gap: 14,
-  },
-  heroStacked: {
-    flex: 0,
     width: '100%',
-    maxWidth: 720,
+    maxWidth: 760,
+    alignItems: 'center',
+    gap: 14,
   },
   eyebrow: {
     color: 'rgba(255,255,255,0.68)',
     fontSize: 11,
     letterSpacing: 1.7,
     textTransform: 'uppercase',
+    textAlign: 'center',
   },
   title: {
     color: colors.onAccent,
@@ -250,6 +184,7 @@ const styles = StyleSheet.create({
     lineHeight: 62,
     fontWeight: '400',
     letterSpacing: -1.8,
+    textAlign: 'center',
   },
   titleNarrow: {
     fontSize: 38,
@@ -257,14 +192,16 @@ const styles = StyleSheet.create({
     letterSpacing: -1.1,
   },
   subtitle: {
-    maxWidth: 520,
+    maxWidth: 560,
     color: 'rgba(255,255,255,0.78)',
     fontSize: 15,
     lineHeight: 23,
+    textAlign: 'center',
   },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 10,
     marginTop: 6,
   },

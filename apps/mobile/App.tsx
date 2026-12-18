@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { AppBackdrop } from './src/components/AppBackdrop';
 import { AuthProvider, useAuth } from './src/components/AuthProvider';
 import { FocusScreen } from './src/components/FocusScreen';
 import { HomeScreen } from './src/components/HomeScreen';
@@ -11,7 +12,6 @@ import { ProfileScreen } from './src/components/ProfileScreen';
 import { ServerWakeOverlay } from './src/components/ServerWakeOverlay';
 import { StatsScreen } from './src/components/StatsScreen';
 import { usePomodoro } from './src/hooks/usePomodoro';
-import { colors } from './src/theme';
 
 const KEEP_AWAKE_TAG = 'pomodoro-running';
 
@@ -37,23 +37,23 @@ function AppShell() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
-      <StatusBar style={tab === 'main' ? 'light' : 'dark'} />
-      <View style={styles.shell}>
-        <View style={styles.content}>
-          {tab === 'main' ? (
-            <HomeScreen pomodoro={pomodoro} onNavigate={setTab} />
-          ) : null}
-          {tab === 'focus' ? <FocusScreen pomodoro={pomodoro} /> : null}
-          {tab === 'stats' ? <StatsScreen /> : null}
-          {tab === 'profile' ? <ProfileScreen onNavigate={setTab} /> : null}
-        </View>
-
-        <NavRail
-          active={tab}
-          onChange={setTab}
-          authenticated={auth.status === 'authenticated'}
-        />
-      </View>
+      <StatusBar style="light" />
+      <AppBackdrop
+        overlay={
+          <NavRail
+            active={tab}
+            onChange={setTab}
+            authenticated={auth.status === 'authenticated'}
+          />
+        }
+      >
+        {tab === 'main' ? (
+          <HomeScreen pomodoro={pomodoro} onNavigate={setTab} />
+        ) : null}
+        {tab === 'focus' ? <FocusScreen pomodoro={pomodoro} /> : null}
+        {tab === 'stats' ? <StatsScreen /> : null}
+        {tab === 'profile' ? <ProfileScreen onNavigate={setTab} /> : null}
+      </AppBackdrop>
     </SafeAreaView>
   );
 }
@@ -74,19 +74,10 @@ export default function App() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: '#08131F',
   },
   safe: {
     flex: 1,
-    backgroundColor: colors.bg,
-  },
-  shell: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  content: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: colors.bg,
+    backgroundColor: '#08131F',
   },
 });

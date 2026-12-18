@@ -12,7 +12,7 @@ import {
   fetchYouTubeSuggestions,
   type YouTubeSuggestion,
 } from '../lib/youtubeSuggestions';
-import { colors, radius } from '../theme';
+import { glass } from '../theme';
 
 const CACHE_LIMIT = 80;
 
@@ -116,7 +116,7 @@ export function SuggestionsRail({ videoId, layout, onSelect }: Props) {
         <Text style={styles.title}>Sugerencias</Text>
         {loading ? (
           <View style={styles.loadingCompact}>
-            <ActivityIndicator color={colors.focus} size="small" />
+            <ActivityIndicator color={glass.accent} size="small" />
           </View>
         ) : (
           <ScrollView
@@ -163,7 +163,7 @@ export function SuggestionsRail({ videoId, layout, onSelect }: Props) {
 
       {loading ? (
         <View style={styles.loadingBox}>
-          <ActivityIndicator color={colors.focus} size="small" />
+          <ActivityIndicator color={glass.accent} size="small" />
           <Text style={styles.loadingText}>Buscando videos…</Text>
         </View>
       ) : (
@@ -215,12 +215,12 @@ const styles = StyleSheet.create({
     minHeight: 20,
   },
   title: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 12,
     fontWeight: '700',
   },
   subtitle: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
     marginTop: -4,
   },
@@ -238,46 +238,46 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   loadingText: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
+    borderColor: glass.borderSoft,
+    borderRadius: 12,
     padding: 6,
     minHeight: 62,
   },
   cardPressed: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.fieldStrong,
   },
   thumb: {
     width: 82,
     height: 48,
     borderRadius: 7,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
   },
   cardText: {
     flex: 1,
     minWidth: 0,
   },
   cardTitle: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 10.5,
     fontWeight: '700',
     lineHeight: 13,
   },
   cardChannel: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 9.5,
     marginTop: 2,
   },
   empty: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
     lineHeight: 14,
     paddingVertical: 8,
@@ -299,21 +299,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
+    borderColor: glass.borderSoft,
+    borderRadius: 12,
     padding: 5,
   },
   compactThumb: {
     width: 66,
     height: 40,
     borderRadius: 6,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
   },
   compactTitle: {
     flex: 1,
-    color: colors.text,
+    color: glass.text,
     fontSize: 10,
     fontWeight: '700',
     lineHeight: 12,

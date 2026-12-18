@@ -14,7 +14,7 @@ import {
   fetchAccount,
   type Account,
 } from '../lib/auth';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 import { AuthPanel } from './AuthPanel';
 import { useAuth } from './AuthProvider';
 import { NAV_GUTTER, type TabKey } from './NavRail';
@@ -95,7 +95,7 @@ export function ProfileScreen({ onNavigate }: Props) {
   if (auth.status === 'loading' || loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.focus} />
+        <ActivityIndicator color={glass.accent} />
       </View>
     );
   }
@@ -279,7 +279,7 @@ export function ProfileScreen({ onNavigate }: Props) {
             if (error) setError(null);
           }}
           placeholder="Tu nombre"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
           style={styles.input}
           maxLength={60}
           editable={!savingProfile}
@@ -293,7 +293,7 @@ export function ProfileScreen({ onNavigate }: Props) {
             if (error) setError(null);
           }}
           placeholder="tu@email.com"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
           style={styles.input}
           autoCapitalize="none"
           autoCorrect={false}
@@ -313,7 +313,7 @@ export function ProfileScreen({ onNavigate }: Props) {
           ]}
         >
           {savingProfile ? (
-            <ActivityIndicator color={colors.onAccent} size="small" />
+            <ActivityIndicator color="#FFFFFF" size="small" />
           ) : (
             <Text style={styles.primaryText}>Guardar datos</Text>
           )}
@@ -334,7 +334,7 @@ export function ProfileScreen({ onNavigate }: Props) {
             if (error) setError(null);
           }}
           placeholder="Nueva contraseña"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
           style={styles.input}
           secureTextEntry
           autoCapitalize="none"
@@ -352,7 +352,7 @@ export function ProfileScreen({ onNavigate }: Props) {
             if (error) setError(null);
           }}
           placeholder="Repetir contraseña"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
           style={styles.input}
           secureTextEntry
           autoCapitalize="none"
@@ -372,7 +372,7 @@ export function ProfileScreen({ onNavigate }: Props) {
           ]}
         >
           {savingPassword ? (
-            <ActivityIndicator color={colors.focus} size="small" />
+            <ActivityIndicator color={glass.accent} size="small" />
           ) : (
             <Text style={styles.secondaryText}>Cambiar contraseña</Text>
           )}
@@ -416,7 +416,7 @@ export function ProfileScreen({ onNavigate }: Props) {
                 ]}
               >
                 {deleting ? (
-                  <ActivityIndicator color={colors.onAccent} size="small" />
+                  <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
                   <Text style={styles.dangerButtonText}>
                     Sí, eliminar definitivamente
@@ -445,16 +445,17 @@ export function ProfileScreen({ onNavigate }: Props) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   authWrap: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     flexGrow: 1,
     padding: 24,
     paddingLeft: 104,
+    paddingBottom: 28,
     gap: 14,
     maxWidth: 900,
     width: '100%',
@@ -462,30 +463,31 @@ const styles = StyleSheet.create({
   },
   contentNarrow: {
     padding: 14,
+    paddingTop: 16,
     gap: 12,
   },
   header: {
     gap: 4,
-    marginBottom: 2,
+    marginBottom: 4,
   },
   eyebrow: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 1.6,
     textTransform: 'uppercase',
   },
   title: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 28,
     fontWeight: '500',
     letterSpacing: -0.7,
   },
   titleNarrow: {
-    fontSize: 23,
+    fontSize: 24,
   },
   subtitle: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
     lineHeight: 19,
   },
@@ -493,11 +495,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 14,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    padding: 15,
+    borderRadius: 20,
+    backgroundColor: glass.panel,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.24,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
   },
   avatar: {
     width: 46,
@@ -505,10 +512,10 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.focus,
+    backgroundColor: glass.accentStrong,
   },
   avatarText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
   },
@@ -517,90 +524,95 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   profileName: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 15,
     fontWeight: '500',
   },
   profileMail: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 12,
     marginTop: 2,
   },
   section: {
-    padding: 16,
-    gap: 8,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    padding: 18,
+    gap: 9,
+    borderRadius: 20,
+    backgroundColor: glass.panel,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
   },
   sectionTitle: {
-    color: colors.text,
-    fontSize: 15,
+    color: glass.text,
+    fontSize: 15.5,
     fontWeight: '600',
   },
   sectionHint: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 18,
     marginBottom: 4,
   },
   label: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
     fontWeight: '600',
-    letterSpacing: 0.7,
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
-    marginTop: 3,
+    marginTop: 4,
   },
   input: {
-    backgroundColor: colors.bg,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    color: colors.text,
+    borderColor: glass.border,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: glass.text,
     fontSize: 14,
   },
   primary: {
-    height: 44,
+    height: 46,
     marginTop: 8,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.focus,
+    backgroundColor: glass.accentStrong,
   },
   primaryText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '600',
   },
   secondary: {
-    height: 44,
+    height: 46,
     marginTop: 8,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
   },
   secondaryText: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 14,
     fontWeight: '600',
   },
   ghostButton: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
+    borderColor: glass.border,
+    backgroundColor: glass.field,
   },
   ghostText: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 12,
     fontWeight: '500',
   },
@@ -614,46 +626,47 @@ const styles = StyleSheet.create({
   },
   error: {
     flex: 1,
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 12,
     lineHeight: 17,
   },
   retryButton: {
-    paddingHorizontal: 11,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.focus,
-    backgroundColor: colors.surface,
+    borderColor: glass.accent,
+    backgroundColor: glass.field,
   },
   retryText: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 11,
     fontWeight: '600',
   },
   notice: {
-    color: colors.short,
+    color: glass.mint,
     fontSize: 12,
     lineHeight: 17,
   },
   dangerSection: {
-    borderColor: '#E8CECE',
-    backgroundColor: '#FFF9F8',
+    borderColor: 'rgba(255, 156, 156, 0.28)',
+    backgroundColor: 'rgba(48, 18, 24, 0.42)',
   },
   dangerTitle: {
-    color: colors.danger,
+    color: glass.danger,
   },
   dangerOutline: {
-    height: 44,
+    height: 46,
     marginTop: 6,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.danger,
+    borderColor: 'rgba(255, 156, 156, 0.6)',
+    backgroundColor: 'rgba(255, 156, 156, 0.06)',
   },
   dangerOutlineText: {
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -661,15 +674,15 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 4,
     padding: 12,
-    borderRadius: radius.md,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E8CECE',
-    backgroundColor: colors.surface,
+    borderColor: 'rgba(255, 156, 156, 0.24)',
+    backgroundColor: glass.field,
   },
   confirmText: {
-    color: colors.text,
+    color: glass.textSoft,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 18,
   },
   confirmActions: {
     flexDirection: 'row',
@@ -677,16 +690,16 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   dangerButton: {
-    minHeight: 40,
+    minHeight: 42,
     flexGrow: 1,
     paddingHorizontal: 14,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.danger,
+    backgroundColor: glass.dangerStrong,
   },
   dangerButtonText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '600',
   },
@@ -694,6 +707,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
   },
 });

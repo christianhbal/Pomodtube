@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   cardStacked: {
     width: '100%',
     maxWidth: 560,
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',

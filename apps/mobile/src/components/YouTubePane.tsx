@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { embedUrl } from '../lib/youtube';
-import { colors, radius } from '../theme';
+import { colors, glass, radius } from '../theme';
 import { SuggestionsRail } from './SuggestionsRail';
 import { YouTubePicker } from './YouTubePicker';
 
@@ -152,35 +152,44 @@ export function YouTubePane() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    margin: 8,
+    backgroundColor: glass.panel,
+    borderWidth: 1,
+    borderColor: glass.border,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: colors.surface,
+    paddingVertical: 9,
+    backgroundColor: 'transparent',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: glass.borderSoft,
   },
   headerHint: {
     flex: 1,
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 11,
   },
   headerButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
+    borderWidth: 1,
+    borderColor: glass.border,
   },
   headerButtonText: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 12,
     fontWeight: '600',
   },
   body: {
     flex: 1,
-    padding: 8,
+    padding: 10,
     gap: 10,
   },
   bodyWide: {
@@ -194,6 +203,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 0,
     overflow: 'hidden',
+    borderRadius: 12,
     backgroundColor: colors.videoBg,
   },
   web: {
@@ -215,15 +225,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
   },
   secondaryPressed: {
-    backgroundColor: colors.border,
+    backgroundColor: glass.fieldStrong,
   },
   secondaryText: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 14,
     fontWeight: '500',
   },
@@ -233,15 +243,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
     gap: 8,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   errorTitle: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 16,
     fontWeight: '600',
   },
   errorBody: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,

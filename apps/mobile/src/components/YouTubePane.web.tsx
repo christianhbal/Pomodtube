@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { getSessionItem, setSessionItem } from '../lib/sessionStorage';
 import { embedUrl } from '../lib/youtube';
-import { colors, radius } from '../theme';
+import { colors, glass, radius } from '../theme';
 import { SuggestionsRail } from './SuggestionsRail';
 import { YouTubePicker } from './YouTubePicker';
 
@@ -94,27 +94,44 @@ export function YouTubePane() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: 'transparent' },
+  container: {
+    flex: 1,
+    margin: 8,
+    backgroundColor: glass.panel,
+    borderWidth: 1,
+    borderColor: glass.border,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: colors.surface,
+    paddingVertical: 9,
+    backgroundColor: 'transparent',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: glass.borderSoft,
   },
-  headerHint: { flex: 1, color: colors.muted, fontSize: 11 },
+  headerHint: { flex: 1, color: glass.muted, fontSize: 11 },
   headerButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
+    borderWidth: 1,
+    borderColor: glass.border,
   },
-  headerButtonText: { color: colors.text, fontSize: 12, fontWeight: '600' },
-  secondaryPressed: { backgroundColor: colors.border },
+  headerButtonText: { color: glass.text, fontSize: 12, fontWeight: '600' },
+  secondaryPressed: { backgroundColor: glass.fieldStrong },
   body: {
     flex: 1,
-    padding: 8,
+    padding: 10,
     gap: 10,
   },
   bodyWide: {
@@ -128,6 +145,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 0,
     overflow: 'hidden',
+    borderRadius: 12,
     backgroundColor: colors.videoBg,
   },
 });

@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 import type { FocusBackgroundControlProps } from './FocusBackgroundControl.types';
 
 const MAX_SIDE = 1600;
@@ -91,7 +91,7 @@ function renderJpeg(
 
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
-  context.fillStyle = colors.bg;
+  context.fillStyle = '#0B1522';
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
 
@@ -156,7 +156,7 @@ export function FocusBackgroundControl({
             ]}
           >
             {busy ? (
-              <ActivityIndicator color={colors.muted} size="small" />
+              <ActivityIndicator color={glass.muted} size="small" />
             ) : (
               <Text style={[styles.buttonText, compact && styles.buttonIcon]}>
                 {compact ? '🖼' : image ? 'Cambiar' : 'Fondo'}
@@ -225,10 +225,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: glass.panelStrong,
     borderWidth: 1,
-    borderColor: colors.border,
-    opacity: 0.92,
+    borderColor: glass.border,
+    opacity: 0.95,
   },
   buttonCompact: {
     width: 32,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     opacity: 0.65,
   },
   buttonText: {
-    color: colors.muted,
+    color: glass.textSoft,
     fontSize: 11,
     fontWeight: '600',
     letterSpacing: 0.2,
@@ -257,20 +257,20 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: glass.panelStrong,
     borderWidth: 1,
-    borderColor: colors.border,
-    opacity: 0.92,
+    borderColor: glass.border,
+    opacity: 0.95,
   },
   removeText: {
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 16,
     lineHeight: 18,
     fontWeight: '500',
   },
   error: {
     maxWidth: 150,
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 10,
     lineHeight: 13,
     textAlign: 'right',

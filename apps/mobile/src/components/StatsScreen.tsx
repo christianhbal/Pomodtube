@@ -6,7 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { colors, radius } from '../theme';
+import { glass } from '../theme';
 import { AuthPanel } from './AuthPanel';
 import { useAuth } from './AuthProvider';
 import { NAV_GUTTER } from './NavRail';
@@ -16,23 +16,19 @@ export function StatsScreen() {
   const auth = useAuth();
   const { width } = useWindowDimensions();
   const narrow = width < 760;
+  const gutter = narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide;
 
   if (auth.status === 'loading') {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.focus} />
+        <ActivityIndicator color={glass.accent} />
       </View>
     );
   }
 
   if (auth.status === 'anonymous') {
     return (
-      <View
-        style={[
-          styles.authWrap,
-          { paddingLeft: narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide },
-        ]}
-      >
+      <View style={[styles.authWrap, { paddingLeft: gutter }]}>
         <AuthPanel />
       </View>
     );
@@ -69,19 +65,20 @@ export function StatsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   authWrap: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     flexGrow: 1,
     padding: 24,
-    gap: 16,
+    gap: 18,
   },
   contentNarrow: {
-    padding: 12,
+    padding: 14,
+    paddingTop: 16,
     gap: 12,
   },
   header: {
@@ -89,39 +86,37 @@ const styles = StyleSheet.create({
     maxWidth: 720,
   },
   eyebrow: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 1.6,
     textTransform: 'uppercase',
   },
   title: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 28,
     fontWeight: '500',
     letterSpacing: -0.7,
   },
   titleNarrow: {
-    fontSize: 23,
+    fontSize: 24,
   },
   subtitle: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
     lineHeight: 19,
     maxWidth: 580,
   },
   card: {
     flex: 1,
-    minHeight: 320,
+    minHeight: 360,
     maxWidth: 1120,
     width: '100%',
     alignSelf: 'center',
-    borderRadius: radius.md,
   },
   loading: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
   },
 });

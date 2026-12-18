@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { authErrorMessage } from '../lib/auth';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 import { useAuth } from './AuthProvider';
 
 type Mode = 'login' | 'register';
@@ -102,7 +102,8 @@ export function AuthPanel() {
             if (error) setError(null);
           }}
           placeholder="Email"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
+          selectionColor={glass.accent}
           style={styles.input}
           autoCapitalize="none"
           autoCorrect={false}
@@ -119,7 +120,8 @@ export function AuthPanel() {
             if (error) setError(null);
           }}
           placeholder="Contraseña (8+ caracteres)"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
+          selectionColor={glass.accent}
           style={styles.input}
           secureTextEntry
           autoCapitalize="none"
@@ -138,7 +140,8 @@ export function AuthPanel() {
               if (error) setError(null);
             }}
             placeholder="Código de invitación"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={glass.faint}
+            selectionColor={glass.accent}
             style={styles.input}
             autoCapitalize="none"
             autoCorrect={false}
@@ -159,7 +162,7 @@ export function AuthPanel() {
           ]}
         >
           {loading ? (
-            <ActivityIndicator color={colors.onAccent} size="small" />
+            <ActivityIndicator color="#FFFFFF" size="small" />
           ) : (
             <Text style={styles.submitText}>
               {isRegister ? 'Crear cuenta' : 'Entrar'}
@@ -174,7 +177,7 @@ export function AuthPanel() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   content: {
     flexGrow: 1,
@@ -185,33 +188,40 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     alignSelf: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: glass.panel,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 18,
-    gap: 10,
+    borderColor: glass.border,
+    borderRadius: 22,
+    padding: 22,
+    gap: 11,
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.28,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 8,
   },
   eyebrow: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 10,
     fontWeight: '700',
-    letterSpacing: 1.4,
+    letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
   title: {
-    color: colors.text,
-    fontSize: 20,
+    color: glass.text,
+    fontSize: 22,
     fontWeight: '600',
   },
   hint: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
-    lineHeight: 18,
+    lineHeight: 19,
   },
   tabs: {
     flexDirection: 'row',
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
+    borderWidth: 1,
+    borderColor: glass.borderSoft,
     borderRadius: radius.pill,
     padding: 3,
     marginTop: 2,
@@ -224,44 +234,44 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   tabActive: {
-    backgroundColor: colors.focus,
+    backgroundColor: glass.accentStrong,
   },
   tabText: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
     fontWeight: '600',
   },
   tabTextActive: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
   },
   input: {
-    backgroundColor: colors.surface,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+    borderColor: glass.border,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: colors.text,
+    color: glass.text,
     fontSize: 14,
   },
   error: {
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   submit: {
     height: 48,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.focus,
-    marginTop: 2,
+    backgroundColor: glass.accentStrong,
+    marginTop: 4,
   },
   submitPressed: {
     opacity: 0.85,
   },
   submitText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
   },

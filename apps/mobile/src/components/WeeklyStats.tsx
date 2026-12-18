@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DayStat, StatsRange } from '../lib/sessionHistory';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 
 function formatMinutes(total: number): string {
   if (total < 60) return `${total} min`;
@@ -145,8 +145,8 @@ export function WeeklyStats({
                       isMonth && styles.barMonth,
                       {
                         height: `${percent}%`,
-                        backgroundColor: day.isToday ? colors.focus : colors.long,
-                        opacity: day.minutes === 0 ? 0.25 : 1,
+                        backgroundColor: day.isToday ? glass.accent : '#4C7BC0',
+                        opacity: day.minutes === 0 ? 0.28 : 1,
                       },
                     ]}
                   />
@@ -190,12 +190,17 @@ export function WeeklyStats({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: glass.panel,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 12,
-    gap: 6,
+    borderColor: glass.border,
+    borderRadius: 18,
+    padding: 14,
+    gap: 8,
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.22,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
   },
   header: {
     flexDirection: 'row',
@@ -207,9 +212,9 @@ const styles = StyleSheet.create({
     padding: 2,
     gap: 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.borderSoft,
   },
   segment: {
     paddingHorizontal: 10,
@@ -217,17 +222,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   segmentActive: {
-    backgroundColor: colors.surface,
+    backgroundColor: glass.fieldStrong,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
   },
   segmentText: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
     fontWeight: '600',
   },
   segmentTextActive: {
-    color: colors.text,
+    color: glass.text,
   },
   summary: {
     alignItems: 'flex-end',
@@ -238,7 +243,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   averageValue: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 22,
     fontWeight: '500',
     lineHeight: 24,
@@ -246,12 +251,12 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   averageUnit: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 11,
     fontWeight: '500',
   },
   total: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 9.5,
     fontWeight: '400',
     lineHeight: 12,
@@ -270,7 +275,7 @@ const styles = StyleSheet.create({
   axisLabel: {
     position: 'absolute',
     right: 0,
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 9,
     lineHeight: 10,
     fontVariant: ['tabular-nums'],
@@ -284,7 +289,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
+    backgroundColor: glass.borderSoft,
   },
   bars: {
     flex: 1,
@@ -324,7 +329,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
     lineHeight: 12,
   },
@@ -333,17 +338,17 @@ const styles = StyleSheet.create({
     lineHeight: 10,
   },
   labelToday: {
-    color: colors.focus,
+    color: glass.accent,
     fontWeight: '700',
   },
   minutes: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 9,
     lineHeight: 11,
     fontVariant: ['tabular-nums'],
   },
   minutesToday: {
-    color: colors.focus,
+    color: glass.accent,
     fontWeight: '700',
   },
 });

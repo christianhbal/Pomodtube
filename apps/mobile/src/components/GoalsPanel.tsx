@@ -15,7 +15,7 @@ import {
   type Goal,
   type GoalKind,
 } from '../lib/goals';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 
 const COLUMNS: {
   kind: GoalKind;
@@ -148,7 +148,7 @@ export function GoalsPanel() {
                   }}
                   onSubmitEditing={() => add(column.kind)}
                   placeholder={column.placeholder}
-                  placeholderTextColor={colors.muted}
+                  placeholderTextColor={glass.faint}
                   style={styles.input}
                   maxLength={120}
                   returnKeyType="done"
@@ -275,18 +275,20 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    backgroundColor: colors.surface,
+    minWidth: 0,
+    backgroundColor: glass.panel,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: 6,
-    gap: 4,
+    borderColor: glass.border,
+    borderRadius: 16,
+    padding: 7,
+    gap: 5,
+    overflow: 'hidden',
   },
   title: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
   inputRow: {
@@ -296,23 +298,24 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    height: 28,
+    minWidth: 0,
+    height: 29,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
     borderRadius: radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 0,
     fontSize: 11,
-    color: colors.text,
-    backgroundColor: colors.bg,
+    color: glass.text,
+    backgroundColor: glass.field,
   },
   addButton: {
-    width: 28,
-    height: 28,
+    width: 29,
+    height: 29,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.focus,
+    backgroundColor: glass.accentStrong,
   },
   addButtonDisabled: {
     opacity: 0.4,
@@ -321,7 +324,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   addText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '700',
     lineHeight: 20,
@@ -330,57 +333,57 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    gap: 3,
+    gap: 4,
     paddingBottom: 2,
   },
   empty: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 10,
   },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: colors.bg,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderRadius: radius.sm,
     paddingLeft: 5,
     paddingRight: 4,
     paddingVertical: 2,
   },
   itemDone: {
-    opacity: 0.78,
+    opacity: 0.72,
   },
   check: {
     width: 16,
     height: 16,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: 'rgba(255, 255, 255, 0.32)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: glass.field,
   },
   checkDone: {
-    backgroundColor: colors.short,
-    borderColor: colors.short,
+    backgroundColor: glass.mintStrong,
+    borderColor: glass.mint,
   },
   checkPressed: {
     opacity: 0.7,
   },
   checkMark: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '800',
     lineHeight: 12,
   },
   itemText: {
     flex: 1,
-    color: colors.text,
+    color: glass.text,
     fontSize: 11,
     lineHeight: 14,
   },
   itemTextDone: {
-    color: colors.muted,
+    color: glass.muted,
     textDecorationLine: 'line-through',
   },
   // --- NUEVOS ESTILOS PARA LAS 3 COLUMNAS ---
@@ -391,7 +394,7 @@ const styles = StyleSheet.create({
   },
   columnText: {
     flex: 1, // Hace que cada sección ocupe exactamente 1/3 del ancho
-    color: colors.text,
+    color: glass.text,
     fontSize: 11,
     lineHeight: 14,
   },
@@ -414,16 +417,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   removePressed: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
   },
   removeText: {
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 15,
     lineHeight: 17,
     fontWeight: '600',
   },
   error: {
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 10,
   },
 });

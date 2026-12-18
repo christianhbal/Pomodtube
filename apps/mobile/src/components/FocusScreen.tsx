@@ -1,6 +1,13 @@
-import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import type { PomodoroApi } from '../hooks/usePomodoro';
-import { colors } from '../theme';
+import { glass } from '../theme';
 import { AuthPanel } from './AuthPanel';
 import { useAuth } from './AuthProvider';
 import { GoalsPanel } from './GoalsPanel';
@@ -18,6 +25,59 @@ export function FocusScreen({ pomodoro }: Props) {
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
   const narrow = width < 760;
+  const anonymousPortrait = !landscape && auth.status === 'anonymous';
+
+  const header = (
+    <View style={[styles.header, narrow && styles.headerNarrow]}>
+      <View style={styles.headerText}>
+        <Text style={styles.eyebrow}>Complete Focus + YouTube</Text>
+        <Text style={[styles.title, narrow && styles.titleNarrow]}>
+          Tu espacio de trabajo completo
+        </Text>
+      </View>
+      {!narrow ? (
+        <Text style={styles.hint}>
+          Video, objetivos, estadísticas y temporizador en un solo lugar.
+        </Text>
+      ) : null}
+    </View>
+  );
+
+  // En vertical la versión completa se recorre como una página: así el video,
+  // las estadísticas, los objetivos y el timer tienen altura usable en celular.
+  if (!landscape && auth.status === 'authenticated') {
+    return (
+      <View
+        style={[
+          styles.screen,
+          { paddingLeft: narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide },
+        ]}
+      >
+        {header}
+        <ScrollView
+          style={styles.portraitScroll}
+          contentContainerStyle={styles.portraitContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.portraitVideo}>
+            <YouTubePane />
+          </View>
+          <View style={styles.dividerHorizontal} />
+          <View style={styles.portraitStats}>
+            <StatsPane />
+          </View>
+          <View style={styles.dividerHorizontal} />
+          <View style={styles.portraitGoals}>
+            <GoalsPanel />
+          </View>
+          <View style={styles.dividerHorizontal} />
+          <View style={styles.portraitTimer}>
+            <TimerPane pomodoro={pomodoro} />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -26,25 +86,22 @@ export function FocusScreen({ pomodoro }: Props) {
         { paddingLeft: narrow ? NAV_GUTTER.narrow : NAV_GUTTER.wide },
       ]}
     >
-      <View style={[styles.header, narrow && styles.headerNarrow]}>
-        <View style={styles.headerText}>
-          <Text style={styles.eyebrow}>Complete Focus + YouTube</Text>
-          <Text style={[styles.title, narrow && styles.titleNarrow]}>
-            Tu espacio de trabajo completo
-          </Text>
-        </View>
-        {!narrow ? (
-          <Text style={styles.hint}>
-            Video, objetivos, estadísticas y temporizador en un solo lugar.
-          </Text>
-        ) : null}
-      </View>
+      {header}
 
       <View style={[styles.split, { flexDirection: landscape ? 'row' : 'column' }]}>
-        <View style={landscape ? styles.leftColumn : styles.topSection}>
+        <View
+          style={
+            landscape
+              ? styles.leftColumn
+              : [
+                  styles.topSection,
+                  anonymousPortrait && styles.topSectionAnonymous,
+                ]
+          }
+        >
           {auth.status === 'loading' ? (
             <View style={styles.loading}>
-              <ActivityIndicator color={colors.focus} />
+              <ActivityIndicator color={glass.accent} />
             </View>
           ) : auth.status === 'anonymous' ? (
             <AuthPanel />
@@ -80,7 +137,14 @@ export function FocusScreen({ pomodoro }: Props) {
         />
 
         <View
-          style={landscape ? styles.timerPaneLandscape : styles.timerPanePortrait}
+          style={
+            landscape
+              ? styles.timerPaneLandscape
+              : [
+                  styles.timerPanePortrait,
+                  anonymousPortrait && styles.timerPaneAnonymous,
+                ]
+          }
         >
           {auth.status === 'authenticated' ? (
             <View style={landscape ? styles.goalsLandscape : styles.goalsPortrait}>
@@ -104,7 +168,7 @@ export function FocusScreen({ pomodoro }: Props) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   header: {
     flexDirection: 'row',
@@ -115,8 +179,8 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.bg,
+    borderBottomColor: glass.borderSoft,
+    backgroundColor: 'transparent',
   },
   headerNarrow: {
     paddingHorizontal: 14,
@@ -124,18 +188,18 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerText: {
-    gap: 1,
+    gap: 2,
   },
   eyebrow: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 9,
     fontWeight: '600',
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
   title: {
-    color: colors.text,
-    fontSize: 21,
+    color: glass.text,
+    fontSize: 22,
     fontWeight: '500',
     letterSpacing: -0.4,
   },
@@ -143,55 +207,80 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   hint: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 11,
+    maxWidth: 360,
+    textAlign: 'right',
   },
   split: {
     flex: 1,
   },
+  portraitScroll: {
+    flex: 1,
+  },
+  portraitContent: {
+    paddingBottom: 18,
+  },
+  portraitVideo: {
+    height: 360,
+  },
+  portraitStats: {
+    height: 250,
+  },
+  portraitGoals: {
+    height: 280,
+  },
+  portraitTimer: {
+    height: 470,
+  },
   leftColumn: {
     flex: 0.45,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   topSection: {
     flex: 0.4,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
+  },
+  topSectionAnonymous: {
+    flex: 0.56,
   },
   loading: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.bg,
   },
   videoPaneLandscape: {
     flex: 0.62,
+    minHeight: 0,
   },
   videoPanePortrait: {
     flex: 1,
+    minHeight: 0,
   },
   statsPaneLandscape: {
     flex: 0.38,
     minHeight: 132,
     maxHeight: 320,
-    backgroundColor: colors.bg,
   },
   statsPanePortrait: {
     flex: 0.4,
     minHeight: 150,
     maxHeight: 220,
-    backgroundColor: colors.bg,
   },
   timerPaneLandscape: {
     flex: 0.55,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
   },
   timerPanePortrait: {
     flex: 0.6,
     flexDirection: 'column',
-    backgroundColor: colors.bg,
+    backgroundColor: 'transparent',
+  },
+  timerPaneAnonymous: {
+    flex: 0.44,
   },
   goalsLandscape: {
     flex: 0.34,
@@ -205,13 +294,15 @@ const styles = StyleSheet.create({
   },
   timerArea: {
     flex: 1,
+    minHeight: 0,
+    padding: 8,
   },
   dividerVertical: {
     width: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
+    backgroundColor: glass.borderSoft,
   },
   dividerHorizontal: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
+    backgroundColor: glass.borderSoft,
   },
 });

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useFocusBackground } from '../hooks/useFocusBackground';
 import { PHASES, type PomodoroApi } from '../hooks/usePomodoro';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 import { FocusBackgroundControl } from './FocusBackgroundControl';
 
 function format(totalSeconds: number): string {
@@ -41,7 +41,20 @@ export function TimerPane({ pomodoro }: Props) {
   } = pomodoro;
 
   const free = mode === 'tryhard';
-  const accent = free ? colors.long : colors[phase];
+  const accent = free
+    ? glass.accentSoft
+    : phase === 'focus'
+      ? glass.accent
+      : phase === 'short'
+        ? glass.mint
+        : glass.accentSoft;
+  const accentStrong = free
+    ? '#5A7FC0'
+    : phase === 'focus'
+      ? glass.accentStrong
+      : phase === 'short'
+        ? glass.mintStrong
+        : '#5A7FC0';
   const shown = free ? tryhard.elapsed : remaining;
   const idle = free && !tryhard.running && tryhard.elapsed === 0;
 
@@ -195,7 +208,7 @@ export function TimerPane({ pomodoro }: Props) {
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.primary,
-            { backgroundColor: accent, opacity: pressed ? 0.85 : 1 },
+            { backgroundColor: accentStrong, opacity: pressed ? 0.85 : 1 },
           ]}
         >
           <Text style={styles.primaryText}>{primaryLabel}</Text>
@@ -275,7 +288,16 @@ export function TimerPane({ pomodoro }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: glass.panel,
+    borderWidth: 1,
+    borderColor: glass.border,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.26,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
   },
   background: {
     ...StyleSheet.absoluteFill,
@@ -284,12 +306,11 @@ const styles = StyleSheet.create({
   backgroundImage: {
     width: '100%',
     height: '100%',
-    opacity: 0.5,
+    opacity: 0.55,
   },
   backgroundShade: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.bg,
-    opacity: 0.1,
+    backgroundColor: 'rgba(7, 16, 28, 0.42)',
   },
   scroll: {
     flex: 1,
@@ -309,9 +330,9 @@ const styles = StyleSheet.create({
     padding: 2,
     gap: 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.borderSoft,
   },
   segment: {
     paddingHorizontal: 11,
@@ -319,18 +340,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   segmentActive: {
-    backgroundColor: colors.surface,
+    backgroundColor: glass.fieldStrong,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
   },
   segmentText: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 11,
     fontWeight: '600',
     letterSpacing: 0.3,
   },
   segmentTextActive: {
-    color: colors.text,
+    color: glass.text,
   },
   header: {
     flexDirection: 'row',
@@ -353,7 +374,7 @@ const styles = StyleSheet.create({
   },
   phaseLabel: {
     flexShrink: 1,
-    color: colors.text,
+    color: glass.textSoft,
     fontSize: 10,
     fontWeight: '600',
     letterSpacing: 1,
@@ -361,7 +382,7 @@ const styles = StyleSheet.create({
   },
   sessionText: {
     flexShrink: 1,
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 11,
   },
   center: {
@@ -376,24 +397,26 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   timeOnPhoto: {
-    textShadowColor: 'rgba(244, 248, 253, 0.9)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 12,
+    color: '#FFFFFF',
+    textShadowColor: 'rgba(0, 0, 0, 0.72)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 14,
   },
   textOnPhoto: {
-    textShadowColor: 'rgba(244, 248, 253, 0.9)',
-    textShadowOffset: { width: 0, height: 0 },
+    color: '#FFFFFF',
+    textShadowColor: 'rgba(0, 0, 0, 0.72)',
+    textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,
   },
   hint: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 12,
   },
   track: {
     width: '100%',
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     overflow: 'hidden',
   },
   fill: {
@@ -401,7 +424,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   cycleText: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 12,
   },
   actions: {
@@ -414,7 +437,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -428,18 +451,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: glass.border,
   },
   secondaryPressed: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: glass.fieldStrong,
   },
   secondaryDisabled: {
     opacity: 0.45,
   },
   secondaryText: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 14,
     fontWeight: '500',
   },

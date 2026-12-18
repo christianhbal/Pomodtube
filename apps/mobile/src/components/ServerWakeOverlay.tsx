@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { getApiUrl } from '../lib/auth';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 
 /** Si el servidor no responde en este tiempo, mostramos la pantalla. */
 const SLOW_DELAY_MS = 900;
@@ -81,8 +82,14 @@ export function ServerWakeOverlay() {
       accessibilityLiveRegion="polite"
       accessibilityViewIsModal
     >
+      <Image
+        source={require('../../assets/rain/rain-1.png')}
+        style={styles.bgImage}
+        resizeMode="cover"
+      />
+      <View style={styles.bgShade} />
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>FOCO</Text>
+        <Text style={styles.eyebrow}>FOCORA</Text>
 
         {phase === 'checking' ? (
           <>
@@ -94,7 +101,7 @@ export function ServerWakeOverlay() {
             </Text>
 
             <ActivityIndicator
-              color={colors.focus}
+              color={glass.accent}
               size="large"
               style={styles.spinner}
             />
@@ -151,32 +158,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: colors.bg,
+    backgroundColor: '#08131F',
+  },
+  bgImage: {
+    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
+  },
+  bgShade: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(8, 18, 31, 0.62)',
   },
   card: {
     width: '100%',
     maxWidth: 440,
     gap: 12,
     padding: 24,
-    backgroundColor: colors.surface,
+    backgroundColor: glass.panelStrong,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+    borderColor: glass.border,
+    borderRadius: 22,
+    shadowColor: glass.shadow,
+    shadowOpacity: 0.3,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 12 },
   },
   eyebrow: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 10,
     fontWeight: '700',
-    letterSpacing: 1.4,
+    letterSpacing: 1.5,
   },
   title: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 20,
     lineHeight: 26,
     fontWeight: '600',
   },
   body: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
     lineHeight: 19,
   },
@@ -184,7 +204,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   note: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 11,
     lineHeight: 16,
     textAlign: 'center',
@@ -195,10 +215,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 4,
     borderRadius: radius.pill,
-    backgroundColor: colors.focus,
+    backgroundColor: glass.accentStrong,
   },
   primaryText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
   },
@@ -208,7 +228,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   secondaryText: {
-    color: colors.focus,
+    color: glass.accent,
     fontSize: 12,
     fontWeight: '600',
   },

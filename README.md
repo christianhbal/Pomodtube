@@ -12,9 +12,10 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │   ├── vercel.json   # Build web + headers de seguridad
 │   │   └── src/
 │   │       ├── components/
+│   │       │   ├── AppBackdrop.tsx        # Fondo de lluvia persistente y tema vidrio oscuro
 │   │       │   ├── NavRail.tsx           # Menú lateral flotante (Home, Focus + YouTube, Stats, Perfil)
 │   │       │   ├── BrandLogo.tsx         # Logo principal + nombre Focora
-│   │       │   ├── HomeScreen.tsx        # Home con lluvia rotativa, timer, racha y frase
+│   │       │   ├── HomeScreen.tsx        # Home con logo, timer, racha y frase
 │   │       │   ├── HomeTimerCard.tsx     # Pomodoro y Focus funcionales en Home
 │   │       │   ├── DailyStreakCard.tsx   # Racha diaria de foco (abajo a la izquierda)
 │   │       │   ├── DailyQuote.tsx        # Frase del día (arriba a la derecha)
@@ -44,7 +45,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │       │   ├── focusBackground.ts    # Fondo sincronizado por cuenta
 │   │       │   └── sessionHistory.ts     # Historial local/caché + estadísticas
 │   │       └── theme.ts
-│   │   └── assets/rain/                  # 3 escenas PNG de lluvia para Main
+│   │   └── assets/rain/                  # 3 escenas PNG de lluvia para toda la app
 │   └── backend/         # Fastify + TypeScript — backend
 │       ├── src/
 │       │   ├── account.ts   # GET/PATCH/DELETE /v1/account
@@ -114,14 +115,21 @@ que se camufla con el fondo. Tiene cuatro pestañas con iconos:
 
 - **Home** (casa): portada con logo grande, tres escenas de lluvia que rotan
   solas, **frase del día** arriba a la derecha, **racha diaria** abajo a la
-  izquierda y un **Pomodoro / Focus funcional** que comparte el motor del timer
-  con Complete Focus. Desde ahí también se abre Complete Focus + YouTube o
-  Estadísticas.
+  izquierda y un **Pomodoro / Focus funcional centrado** que comparte el motor
+  del timer con Complete Focus. Desde ahí también se abre Complete Focus +
+  YouTube o Estadísticas.
 - **Complete Focus + YouTube** (pantalla con play y reloj): el layout de
   trabajo completo con video, sugerencias, estadísticas, objetivos y timer. El
   timer sigue corriendo al cambiar de pestaña.
 - **Estadísticas**: la vista completa de promedios y minutos de foco.
 - **Perfil**: datos de la cuenta y eliminación.
+
+Todas las pestañas comparten el mismo fondo de lluvia (`AppBackdrop.tsx`), que
+sigue rotando aunque cambies de pestaña, y el mismo estilo de paneles de vidrio
+oscuro (`theme.ts` → `glass`). Así pasar de Home a Complete Focus, Estadísticas
+o Perfil se siente como la misma app. En vertical, Complete Focus se recorre
+como una página para que video, estadísticas, objetivos y timer tengan altura
+usable en el celular.
 
 La **frase del día** se elige de una lista precargada (`dailyQuote.ts`) según
 la fecha local: no consulta Google ni usa API key, cuota o red. La **racha

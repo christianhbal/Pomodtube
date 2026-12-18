@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { parseVideoId } from '../lib/youtube';
-import { colors, radius } from '../theme';
+import { glass, radius } from '../theme';
 
 type Props = {
   onSelect: (videoId: string) => void;
@@ -48,7 +48,7 @@ export function YouTubePicker({ onSelect }: Props) {
           }}
           onSubmitEditing={load}
           placeholder="https://youtube.com/watch?v=..."
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={glass.faint}
           style={styles.input}
           autoCapitalize="none"
           autoCorrect={false}
@@ -81,12 +81,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   title: {
-    color: colors.text,
+    color: glass.text,
     fontSize: 18,
     fontWeight: '600',
   },
   hint: {
-    color: colors.muted,
+    color: glass.muted,
     fontSize: 13,
     lineHeight: 18,
   },
@@ -98,13 +98,14 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: colors.surface,
+    minWidth: 0,
+    backgroundColor: glass.field,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+    borderColor: glass.border,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    color: colors.text,
+    color: glass.text,
     fontSize: 14,
   },
   loadButton: {
@@ -113,18 +114,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.focus,
+    backgroundColor: glass.accentStrong,
   },
   loadButtonPressed: {
     opacity: 0.85,
   },
   loadButtonText: {
-    color: colors.onAccent,
+    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
   },
   error: {
-    color: colors.danger,
+    color: glass.danger,
     fontSize: 12,
     lineHeight: 16,
   },
