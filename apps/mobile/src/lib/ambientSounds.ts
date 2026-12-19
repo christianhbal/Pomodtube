@@ -27,7 +27,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     emoji: '🌧️',
     accent: '#9CCBFF',
     tint: 'rgba(102, 164, 235, 0.16)',
-    defaultVolume: 0.42,
+    defaultVolume: 0.4,
     source: require('../../assets/sounds/rain.mp3'),
   },
   {
@@ -88,7 +88,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
 ];
 
 export const DEFAULT_AMBIENT_VOLUMES: Record<AmbientSoundId, number> = {
-  rain: 0.42,
+  rain: 0.4,
   heavyRain: 0.34,
   storm: 0.34,
   wind: 0.32,

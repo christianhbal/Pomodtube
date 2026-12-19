@@ -34,7 +34,7 @@ Se partió de las previsualizaciones HQ de Freesound (~184 kbps), se decodificar
 
 | Archivo | Inicio en la fuente | Largo del loop | Crossfade | Filtros | RMS resultante | Volumen inicial | Nivel efectivo inicial |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| `rain.mp3` | 60,0 s | 42,0 s | 4,0 s | pasa-altos 90 Hz; agudos -1 dB a 7 kHz | -26,5 dBFS | 42 % | -34,0 dBFS |
+| `rain.mp3` | 60,0 s | 42,0 s | 4,0 s | pasa-altos 90 Hz; agudos -1 dB a 7 kHz | -26,5 dBFS | 40 % | -34,5 dBFS |
 | `heavy-rain.mp3` | 4,0 s | 42,0 s | 4,0 s | pasa-altos 50 Hz; agudos -4 dB a 4,5 kHz; pasa-bajos 16 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
 | `storm.mp3` | 560,0 s | 48,0 s | 4,0 s | pasa-altos 25 Hz; agudos -1,5 dB a 6 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
 | `wind.mp3` | 45,0 s | 40,0 s | 4,5 s | pasa-altos 80 Hz; agudos -6,5 dB a 4 kHz; pasa-bajos 15 kHz | -27,5 dBFS | 32 % | -37,3 dBFS |

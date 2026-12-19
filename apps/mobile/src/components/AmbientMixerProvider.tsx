@@ -26,6 +26,10 @@ import {
 
 const STORAGE_KEY = 'foco.ambient.v2';
 const PLAYER_OPTIONS = { updateInterval: 500 } as const;
+const FADE_IN_MS = 2600;
+const FADE_IN_STEP_MS = 50;
+
+type FadeTimers = Partial<Record<AmbientSoundId, ReturnType<typeof setInterval>>>;
 
 const INITIAL_ENABLED: Record<AmbientSoundId, boolean> = {
   rain: false,
@@ -73,6 +77,45 @@ function configureLoopingPlayer(player: AudioPlayer, volume: number): void {
 
 function updatePlayerVolume(player: AudioPlayer, volume: number): void {
   player.volume = volume;
+}
+
+function cancelFadeIn(timers: FadeTimers, id: AmbientSoundId): void {
+  const timer = timers[id];
+  if (timer === undefined) return;
+  clearInterval(timer);
+  delete timers[id];
+}
+
+function cancelAllFadeIns(timers: FadeTimers): void {
+  for (const id of Object.keys(timers) as AmbientSoundId[]) {
+    cancelFadeIn(timers, id);
+  }
+}
+
+// Entrada suave: arranca en 0 y sube hasta el volumen elegido con una curva
+// smoothstep, para que el ambiente aparezca sin golpear el oído.
+function startFadeIn(
+  player: AudioPlayer,
+  id: AmbientSoundId,
+  targetVolume: number,
+  timers: FadeTimers,
+): void {
+  cancelFadeIn(timers, id);
+  player.volume = 0;
+
+  const startedAt = Date.now();
+  const timer = setInterval(() => {
+    const progress = Math.min(1, (Date.now() - startedAt) / FADE_IN_MS);
+    const eased = progress * progress * (3 - 2 * progress);
+    player.volume = targetVolume * eased;
+
+    if (progress >= 1) {
+      player.volume = targetVolume;
+      cancelFadeIn(timers, id);
+    }
+  }, FADE_IN_STEP_MS);
+
+  timers[id] = timer;
 }
 
 function parsePersisted(raw: string | null): {
@@ -178,6 +221,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
   const volumesRef = useRef(volumes);
   const enabledRef = useRef(enabled);
   const initializedRef = useRef(false);
+  const fadeTimersRef = useRef<FadeTimers>({});
 
   useEffect(() => {
     volumesRef.current = volumes;
@@ -236,7 +280,15 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
 
     if (Platform.OS !== 'web') {
       for (const sound of AMBIENT_SOUNDS) {
-        if (enabledRef.current[sound.id]) players[sound.id].play();
+        if (enabledRef.current[sound.id]) {
+          startFadeIn(
+            players[sound.id],
+            sound.id,
+            volumesRef.current[sound.id],
+            fadeTimersRef.current,
+          );
+          players[sound.id].play();
+        }
       }
     }
   }, [hydrated, players, sourcesReady]);
@@ -263,6 +315,11 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     setSourcesReady(true);
   }, []);
 
+  useEffect(() => {
+    const timers = fadeTimersRef.current;
+    return () => cancelAllFadeIns(timers);
+  }, []);
+
   const toggle = useCallback(
     (id: AmbientSoundId) => {
       if (!ready) return;
@@ -271,9 +328,16 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
       const isPlaying = statuses[id]?.playing ?? player.playing;
 
       if (isPlaying) {
+        cancelFadeIn(fadeTimersRef.current, id);
         player.pause();
         setEnabled((previous) => ({ ...previous, [id]: false }));
       } else {
+        startFadeIn(
+          player,
+          id,
+          volumesRef.current[id],
+          fadeTimersRef.current,
+        );
         player.play();
         setEnabled((previous) => ({ ...previous, [id]: true }));
       }
@@ -285,6 +349,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     (id: AmbientSoundId, value: number) => {
       const next = clampVolume(value);
 
+      cancelFadeIn(fadeTimersRef.current, id);
       if (initializedRef.current) {
         updatePlayerVolume(players[id], next);
       }
@@ -297,6 +362,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
   );
 
   const stopAll = useCallback(() => {
+    cancelAllFadeIns(fadeTimersRef.current);
     for (const sound of AMBIENT_SOUNDS) {
       players[sound.id].pause();
     }
@@ -307,7 +373,15 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
 
     for (const sound of AMBIENT_SOUNDS) {
-      if (enabledRef.current[sound.id]) players[sound.id].play();
+      if (enabledRef.current[sound.id]) {
+        startFadeIn(
+          players[sound.id],
+          sound.id,
+          volumesRef.current[sound.id],
+          fadeTimersRef.current,
+        );
+        players[sound.id].play();
+      }
     }
   }, [players, ready]);
 
