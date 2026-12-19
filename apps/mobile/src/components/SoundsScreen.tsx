@@ -18,6 +18,7 @@ import { VolumeSlider } from './VolumeSlider';
 
 type SoundCardProps = {
   sound: AmbientSoundDef;
+  selected: boolean;
   playing: boolean;
   volume: number;
   ready: boolean;
@@ -27,6 +28,7 @@ type SoundCardProps = {
 
 function SoundCard({
   sound,
+  selected,
   playing,
   volume,
   ready,
@@ -37,7 +39,7 @@ function SoundCard({
     <View
       style={[
         styles.card,
-        playing && { borderColor: sound.accent },
+        selected && { borderColor: sound.accent },
       ]}
     >
       <View
@@ -51,7 +53,7 @@ function SoundCard({
             styles.iconWrap,
             {
               backgroundColor: sound.tint,
-              borderColor: playing ? sound.accent : glass.borderSoft,
+              borderColor: selected ? sound.accent : glass.borderSoft,
             },
           ]}
         >
@@ -65,9 +67,10 @@ function SoundCard({
           accessibilityLabel={
             playing ? `Pausar ${sound.name}` : `Reproducir ${sound.name}`
           }
-          accessibilityState={{ disabled: !ready, selected: playing }}
+          accessibilityState={{ disabled: !ready, selected }}
           style={({ pressed }) => [
             styles.playButton,
+            selected && !playing && { borderColor: sound.accent },
             playing && {
               backgroundColor: sound.accent,
               borderColor: sound.accent,
@@ -84,7 +87,12 @@ function SoundCard({
               <View style={[styles.pauseBar, styles.pauseBarDark]} />
             </View>
           ) : (
-            <View style={styles.playTriangle} />
+            <View
+              style={[
+                styles.playTriangle,
+                selected && { borderLeftColor: sound.accent },
+              ]}
+            />
           )}
         </Pressable>
       </View>
@@ -95,7 +103,11 @@ function SoundCard({
           <Text style={[styles.category, { color: sound.accent }]}>
             {sound.category}
           </Text>
-          {playing ? <Text style={styles.liveTag}>Sonando</Text> : null}
+          {playing ? (
+            <Text style={styles.liveTag}>Sonando</Text>
+          ) : selected ? (
+            <Text style={styles.selectedTag}>En tu mezcla</Text>
+          ) : null}
         </View>
 
         <Text style={styles.cardTitle}>{sound.name}</Text>
@@ -108,7 +120,7 @@ function SoundCard({
           <Text
             style={[
               styles.volumeValue,
-              playing && { color: sound.accent },
+              selected && { color: sound.accent },
             ]}
           >
             {Math.round(volume * 100)}%
@@ -135,7 +147,9 @@ export function SoundsScreen() {
     ready,
     volumes,
     playing,
+    enabled,
     activeCount,
+    enabledCount,
     canResume,
     ensureLoaded,
     toggle,
@@ -149,11 +163,15 @@ export function SoundsScreen() {
   }, [ensureLoaded]);
 
   const statusLabel =
-    activeCount === 0
-      ? 'Sin sonidos activos'
-      : activeCount === 1
-        ? '1 sonido activo'
-        : `${activeCount} sonidos activos`;
+    activeCount > 0
+      ? activeCount === 1
+        ? '1 sonido sonando'
+        : `${activeCount} sonidos sonando`
+      : enabledCount > 0
+        ? enabledCount === 1
+          ? '1 sonido listo para el foco'
+          : `${enabledCount} sonidos listos para el foco`
+        : 'Sin sonidos en tu mezcla';
 
   return (
     <ScrollView
@@ -174,8 +192,9 @@ export function SoundsScreen() {
           Armá tu ambiente.
         </Text>
         <Text style={styles.subtitle}>
-          Mezclá lluvia, viento u olas mientras estudiás. Los sonidos se repiten
-          en loop y tu mezcla queda guardada en este dispositivo.
+          Elegí lluvia, viento u olas para tus sesiones. Se reproducen solos al
+          empezar un foco de 25 minutos o el Focus libre, y se pausan al pausar
+          o terminar el timer. Tu mezcla queda guardada en este dispositivo.
         </Text>
       </View>
 
@@ -184,6 +203,7 @@ export function SoundsScreen() {
           <View
             style={[
               styles.statusDot,
+              enabledCount > 0 && styles.statusDotReady,
               activeCount > 0 && styles.statusDotActive,
             ]}
           />
@@ -195,17 +215,17 @@ export function SoundsScreen() {
             <Pressable
               onPress={resumeSaved}
               accessibilityRole="button"
-              accessibilityLabel="Reanudar mezcla guardada"
+              accessibilityLabel="Escuchar mezcla guardada"
               style={({ pressed }) => [
                 styles.resumeButton,
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.resumeButtonText}>Reanudar mezcla</Text>
+              <Text style={styles.resumeButtonText}>Escuchar mezcla</Text>
             </Pressable>
           ) : null}
 
-          {activeCount > 0 || canResume ? (
+          {activeCount > 0 ? (
             <Pressable
               onPress={stopAll}
               accessibilityRole="button"
@@ -234,6 +254,7 @@ export function SoundsScreen() {
             <View key={sound.id} style={[styles.slot, slotStyle]}>
               <SoundCard
                 sound={sound}
+                selected={Boolean(enabled[sound.id])}
                 playing={Boolean(playing[sound.id])}
                 volume={volumes[sound.id]}
                 ready={ready}
@@ -248,8 +269,9 @@ export function SoundsScreen() {
       <View style={styles.note}>
         <View style={styles.noteDot} />
         <Text style={styles.noteText}>
-          Podés combinar varios a la vez y ajustar cada volumen. Se guardan
-          localmente; no hace falta conexión para reproducirlos.
+          Los botones de cada sonido sirven para armar la mezcla y escucharla
+          antes. Podés combinar varios y ajustar cada volumen; se guardan
+          localmente y no hace falta conexión.
         </Text>
       </View>
     </ScrollView>
@@ -324,6 +346,9 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
     backgroundColor: 'rgba(227, 238, 249, 0.38)',
+  },
+  statusDotReady: {
+    backgroundColor: glass.accent,
   },
   statusDotActive: {
     backgroundColor: glass.mint,
@@ -498,6 +523,14 @@ const styles = StyleSheet.create({
   liveTag: {
     marginLeft: 'auto',
     color: glass.mint,
+    fontSize: 9,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  selectedTag: {
+    marginLeft: 'auto',
+    color: glass.textSoft,
     fontSize: 9,
     fontWeight: '600',
     letterSpacing: 0.6,

@@ -17,7 +17,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Platform } from 'react-native';
 import {
   AMBIENT_SOUNDS,
   DEFAULT_AMBIENT_VOLUMES,
@@ -53,9 +52,12 @@ type AmbientMixerValue = {
   ready: boolean;
   volumes: Record<AmbientSoundId, number>;
   playing: Record<AmbientSoundId, boolean>;
+  enabled: Record<AmbientSoundId, boolean>;
   activeCount: number;
+  enabledCount: number;
   canResume: boolean;
   ensureLoaded: () => void;
+  setFocusActive: (active: boolean) => void;
   toggle: (id: AmbientSoundId) => void;
   setVolume: (id: AmbientSoundId, volume: number) => void;
   stopAll: () => void;
@@ -156,6 +158,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState<Record<AmbientSoundId, boolean>>({
     ...INITIAL_ENABLED,
   });
+  const [focusActive, setFocusActiveState] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [sourcesReady, setSourcesReady] = useState(false);
   const ready = hydrated && sourcesReady;
@@ -222,6 +225,7 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
   const enabledRef = useRef(enabled);
   const initializedRef = useRef(false);
   const fadeTimersRef = useRef<FadeTimers>({});
+  const focusWasActiveRef = useRef(false);
 
   useEffect(() => {
     volumesRef.current = volumes;
@@ -263,8 +267,9 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     }).catch(() => {});
   }, []);
 
-  // Configura loop/volumen cuando los players ya tienen su fuente. En nativo
-  // reanuda la mezcla guardada; en web el navegador exige un toque primero.
+  // Configura loop/volumen cuando los players ya tienen su fuente. La
+  // reproducción queda atada a la sesión de foco; los botones de Sonidos
+  // permiten elegir la mezcla y escucharla antes de empezar.
   useLayoutEffect(() => {
     if (!hydrated || !sourcesReady) {
       initializedRef.current = false;
@@ -276,20 +281,6 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
 
     for (const sound of AMBIENT_SOUNDS) {
       configureLoopingPlayer(players[sound.id], volumesRef.current[sound.id]);
-    }
-
-    if (Platform.OS !== 'web') {
-      for (const sound of AMBIENT_SOUNDS) {
-        if (enabledRef.current[sound.id]) {
-          startFadeIn(
-            players[sound.id],
-            sound.id,
-            volumesRef.current[sound.id],
-            fadeTimersRef.current,
-          );
-          players[sound.id].play();
-        }
-      }
     }
   }, [hydrated, players, sourcesReady]);
 
@@ -320,17 +311,47 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     return () => cancelAllFadeIns(timers);
   }, []);
 
+  const pauseAllPlayers = useCallback(() => {
+    cancelAllFadeIns(fadeTimersRef.current);
+    for (const sound of AMBIENT_SOUNDS) {
+      players[sound.id].pause();
+    }
+  }, [players]);
+
+  const playEnabledMix = useCallback(() => {
+    for (const sound of AMBIENT_SOUNDS) {
+      if (!enabledRef.current[sound.id]) continue;
+
+      const player = players[sound.id];
+      if (player.playing || fadeTimersRef.current[sound.id] !== undefined) {
+        continue;
+      }
+
+      startFadeIn(
+        player,
+        sound.id,
+        volumesRef.current[sound.id],
+        fadeTimersRef.current,
+      );
+      player.play();
+    }
+  }, [players]);
+
   const toggle = useCallback(
     (id: AmbientSoundId) => {
       if (!ready) return;
 
       const player = players[id];
-      const isPlaying = statuses[id]?.playing ?? player.playing;
+      const isPlaying = player.playing || Boolean(statuses[id]?.playing);
 
       if (isPlaying) {
         cancelFadeIn(fadeTimersRef.current, id);
         player.pause();
-        setEnabled((previous) => ({ ...previous, [id]: false }));
+        setEnabled((previous) => {
+          const next = { ...previous, [id]: false };
+          enabledRef.current = next;
+          return next;
+        });
       } else {
         startFadeIn(
           player,
@@ -339,7 +360,11 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
           fadeTimersRef.current,
         );
         player.play();
-        setEnabled((previous) => ({ ...previous, [id]: true }));
+        setEnabled((previous) => {
+          const next = { ...previous, [id]: true };
+          enabledRef.current = next;
+          return next;
+        });
       }
     },
     [players, ready, statuses],
@@ -361,29 +386,36 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     [players],
   );
 
+  // Silenciar no borra la mezcla elegida: solo detiene la reproducción actual.
   const stopAll = useCallback(() => {
-    cancelAllFadeIns(fadeTimersRef.current);
-    for (const sound of AMBIENT_SOUNDS) {
-      players[sound.id].pause();
-    }
-    setEnabled({ ...INITIAL_ENABLED });
-  }, [players]);
+    pauseAllPlayers();
+  }, [pauseAllPlayers]);
 
   const resumeSaved = useCallback(() => {
     if (!ready) return;
+    playEnabledMix();
+  }, [playEnabledMix, ready]);
 
-    for (const sound of AMBIENT_SOUNDS) {
-      if (enabledRef.current[sound.id]) {
-        startFadeIn(
-          players[sound.id],
-          sound.id,
-          volumesRef.current[sound.id],
-          fadeTimersRef.current,
-        );
-        players[sound.id].play();
-      }
+  const setFocusActive = useCallback((active: boolean) => {
+    setFocusActiveState(active);
+  }, []);
+
+  // La mezcla elegida suena mientras corre una sesión de foco (Pomodoro en
+  // fase de 25 min o Focus libre) y se pausa al pausar, terminar o pasar a una
+  // pausa. Los botones de Sonidos pueden adelantarla o silenciarla a mano.
+  useEffect(() => {
+    if (!ready) return;
+
+    if (focusActive) {
+      focusWasActiveRef.current = true;
+      playEnabledMix();
+      return;
     }
-  }, [players, ready]);
+
+    if (!focusWasActiveRef.current) return;
+    focusWasActiveRef.current = false;
+    pauseAllPlayers();
+  }, [focusActive, pauseAllPlayers, playEnabledMix, ready]);
 
   const playing = useMemo<Record<AmbientSoundId, boolean>>(
     () => ({
@@ -418,9 +450,12 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
       ready,
       volumes,
       playing,
+      enabled,
       activeCount,
+      enabledCount,
       canResume: ready && enabledCount > activeCount,
       ensureLoaded,
+      setFocusActive,
       toggle,
       setVolume,
       stopAll,
@@ -428,11 +463,13 @@ export function AmbientMixerProvider({ children }: { children: ReactNode }) {
     }),
     [
       activeCount,
+      enabled,
       enabledCount,
       ensureLoaded,
       playing,
       ready,
       resumeSaved,
+      setFocusActive,
       setVolume,
       stopAll,
       toggle,

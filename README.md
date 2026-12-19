@@ -139,6 +139,19 @@ la fecha local: no consulta Google ni usa API key, cuota o red. La **racha
 diaria** cuenta días consecutivos con al menos una sesión de foco; si hoy
 todavía no hubo sesión pero ayer sí, la racha sigue viva hasta terminar el día.
 
+### Ambiente sonoro
+
+La pestaña **Sonidos** permite armar una mezcla de lluvia, lluvia fuerte,
+tormenta, viento, olas y fogata con sonidos de campo reales en loop y volumen
+independiente. La mezcla se guarda localmente en el dispositivo.
+
+Los sonidos elegidos se reproducen solos con una entrada gradual cuando empieza
+una sesión de foco: la fase de 25 minutos del Pomodoro o el cronómetro de Focus
+libre. Se pausan al pausar, reiniciar, saltar o terminar el foco, y no suenan
+durante las pausas. Los botones de cada tarjeta permiten escuchar la mezcla
+antes o silenciarla a mano sin borrar lo elegido. Los créditos de las
+grabaciones están en `apps/mobile/assets/sounds/CREDITS.md`.
+
 ### Perfil y cuenta
 
 En **Perfil** se pueden cambiar los valores editables de la cuenta:

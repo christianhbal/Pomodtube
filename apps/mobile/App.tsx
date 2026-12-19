@@ -3,7 +3,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { AmbientMixerProvider } from './src/components/AmbientMixerProvider';
+import {
+  AmbientMixerProvider,
+  useAmbientMixer,
+} from './src/components/AmbientMixerProvider';
 import { AppBackdrop } from './src/components/AppBackdrop';
 import { AuthProvider, useAuth } from './src/components/AuthProvider';
 import { FocusScreen } from './src/components/FocusScreen';
@@ -17,6 +20,17 @@ import { usePomodoro } from './src/hooks/usePomodoro';
 
 const KEEP_AWAKE_TAG = 'pomodoro-running';
 
+/** Avisa al mixer cuándo hay una sesión de foco activa para atar el ambiente. */
+function FocusAudioSync({ active }: { active: boolean }) {
+  const { setFocusActive } = useAmbientMixer();
+
+  useEffect(() => {
+    setFocusActive(active);
+  }, [active, setFocusActive]);
+
+  return null;
+}
+
 function AppShell() {
   const auth = useAuth();
   const pomodoro = usePomodoro({
@@ -26,6 +40,10 @@ function AppShell() {
   const [tab, setTab] = useState<TabKey>('main');
 
   const timerRunning = pomodoro.running || pomodoro.tryhard.running;
+  const focusRunning =
+    pomodoro.mode === 'tryhard'
+      ? pomodoro.tryhard.running
+      : pomodoro.phase === 'focus' && pomodoro.running;
 
   // La pantalla no se apaga mientras corre una sesión, sin importar la pestaña.
   useEffect(() => {
@@ -39,6 +57,7 @@ function AppShell() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+      <FocusAudioSync active={focusRunning} />
       <StatusBar style="light" />
       <AppBackdrop
         overlay={
