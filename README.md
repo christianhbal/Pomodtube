@@ -45,7 +45,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │       │   ├── focusBackground.ts    # Fondo sincronizado por cuenta
 │   │       │   └── sessionHistory.ts     # Historial local/caché + estadísticas
 │   │       └── theme.ts
-│   │   └── assets/rain/                  # 3 escenas PNG de lluvia para toda la app
+│   │   └── assets/rain/                  # 3 fotos de lluvia con café y estudio para toda la app
 │   └── backend/         # Fastify + TypeScript — backend
 │       ├── src/
 │       │   ├── account.ts   # GET/PATCH/DELETE /v1/account
@@ -113,11 +113,12 @@ El registro pide el `SIGNUP_CODE` configurado en el backend.
 El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
 que se camufla con el fondo. Tiene cuatro pestañas con iconos:
 
-- **Home** (casa): portada con logo grande, tres escenas de lluvia que rotan
-  solas, **frase del día** arriba a la derecha, **racha diaria** abajo a la
-  izquierda y un **Pomodoro / Focus funcional centrado** que comparte el motor
-  del timer con Complete Focus. Desde ahí también se abre Complete Focus +
-  YouTube o Estadísticas.
+- **Home** (casa): portada con logo grande, tres fotos de lluvia con café y
+  estudio que rotan solas, **frase del día** arriba a la derecha, **racha diaria**
+  abajo a la izquierda y un **Pomodoro / Focus funcional centrado** más grande
+  que comparte el motor del timer con Complete Focus. Desde ahí también se abre
+  Complete Focus + YouTube (si no hay sesión, el botón pide iniciar sesión para
+  acceder a YouTube) o Estadísticas.
 - **Complete Focus + YouTube** (pantalla con play y reloj): el layout de
   trabajo completo con video, sugerencias, estadísticas, objetivos y timer. El
   timer sigue corriendo al cambiar de pestaña.
@@ -126,7 +127,8 @@ que se camufla con el fondo. Tiene cuatro pestañas con iconos:
 
 Todas las pestañas comparten el mismo fondo de lluvia (`AppBackdrop.tsx`), que
 sigue rotando aunque cambies de pestaña, y el mismo estilo de paneles de vidrio
-oscuro (`theme.ts` → `glass`). Así pasar de Home a Complete Focus, Estadísticas
+oscuro (`theme.ts` → `glass`). Las fuentes y licencias de las fotos están en
+`apps/mobile/assets/rain/CREDITS.md`. Así pasar de Home a Complete Focus, Estadísticas
 o Perfil se siente como la misma app. En vertical, Complete Focus se recorre
 como una página para que video, estadísticas, objetivos y timer tengan altura
 usable en el celular.

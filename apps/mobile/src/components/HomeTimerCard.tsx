@@ -11,14 +11,13 @@ function formatClock(totalSeconds: number): string {
 type Props = {
   pomodoro: PomodoroApi;
   wide: boolean;
-  onOpenFocus: () => void;
 };
 
 /**
  * Pomodoro y Focus funcionales en Home. Usan el mismo motor compartido que
  * Complete Focus, así que el tiempo sigue corriendo al cambiar de pestaña.
  */
-export function HomeTimerCard({ pomodoro, wide, onOpenFocus }: Props) {
+export function HomeTimerCard({ pomodoro, wide }: Props) {
   const {
     mode,
     setMode,
@@ -107,7 +106,7 @@ export function HomeTimerCard({ pomodoro, wide, onOpenFocus }: Props) {
 
       <View style={styles.center}>
         <Text
-          style={styles.time}
+          style={[styles.time, wide && styles.timeWide]}
           accessibilityRole="timer"
           accessibilityLabel={
             free
@@ -216,14 +215,6 @@ export function HomeTimerCard({ pomodoro, wide, onOpenFocus }: Props) {
             ? 'Sin límite de tiempo'
             : `${completed} ${completed === 1 ? 'sesión completada' : 'sesiones completadas'}`}
         </Text>
-        <Pressable
-          onPress={onOpenFocus}
-          accessibilityRole="button"
-          hitSlop={6}
-          style={({ pressed }) => pressed && styles.pressed}
-        >
-          <Text style={styles.footerLink}>Abrir completo + YouTube →</Text>
-        </Pressable>
       </View>
     </View>
   );
@@ -231,9 +222,9 @@ export function HomeTimerCard({ pomodoro, wide, onOpenFocus }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
-    padding: 18,
-    gap: 12,
+    borderRadius: 28,
+    padding: 22,
+    gap: 14,
     backgroundColor: 'rgba(7, 16, 28, 0.66)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.14)',
@@ -244,7 +235,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   cardWide: {
-    width: 390,
+    width: 460,
   },
   cardStacked: {
     width: '100%',
@@ -305,45 +296,50 @@ const styles = StyleSheet.create({
   },
   center: {
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 2,
+    gap: 10,
+    paddingVertical: 6,
   },
   time: {
     color: '#F4F9FF',
-    fontSize: 58,
-    lineHeight: 64,
+    fontSize: 74,
+    lineHeight: 80,
     fontWeight: '200',
     letterSpacing: 1,
     fontVariant: ['tabular-nums'],
   },
+  timeWide: {
+    fontSize: 88,
+    lineHeight: 94,
+    letterSpacing: 1.5,
+  },
   track: {
     width: '100%',
-    height: 4,
-    borderRadius: 2,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.12)',
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 2,
+    borderRadius: 3,
   },
   sub: {
     color: 'rgba(255,255,255,0.62)',
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.2,
   },
   controls: {
-    gap: 8,
+    gap: 9,
   },
   primary: {
-    height: 46,
+    height: 50,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryText: {
     color: colors.onAccent,
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
   },
   secondaryRow: {
@@ -352,7 +348,7 @@ const styles = StyleSheet.create({
   },
   secondary: {
     flex: 1,
-    height: 38,
+    height: 42,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -368,26 +364,16 @@ const styles = StyleSheet.create({
   },
   secondaryText: {
     color: 'rgba(255,255,255,0.88)',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '500',
   },
   footer: {
-    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
+    justifyContent: 'center',
   },
   footerText: {
-    flexShrink: 1,
     color: 'rgba(255,255,255,0.48)',
-    fontSize: 10,
-  },
-  footerLink: {
-    color: '#A8D2FF',
     fontSize: 11,
-    fontWeight: '600',
-  },
-  pressed: {
-    opacity: 0.7,
+    textAlign: 'center',
   },
 });

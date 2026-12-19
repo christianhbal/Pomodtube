@@ -83,7 +83,7 @@ export function ServerWakeOverlay() {
       accessibilityViewIsModal
     >
       <Image
-        source={require('../../assets/rain/rain-1.png')}
+        source={require('../../assets/rain/rain-1.jpg')}
         style={styles.bgImage}
         resizeMode="cover"
       />

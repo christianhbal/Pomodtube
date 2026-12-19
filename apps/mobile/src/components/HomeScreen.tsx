@@ -34,6 +34,10 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
     auth.user?.email?.split('@')[0] ||
     null;
   const greeting = name ? `Hola, ${name}` : 'Focora · enfoque con calma';
+  const focusCta =
+    auth.status === 'anonymous'
+      ? 'Iniciá sesión para acceder a YouTube'
+      : 'Abrir Complete Focus + YouTube';
 
   return (
     <View style={styles.screen}>
@@ -63,7 +67,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
           <View style={styles.hero}>
             <Text style={styles.eyebrow}>{greeting}</Text>
             <Text style={[styles.title, narrow && styles.titleNarrow]}>
-              Encontrá tu foco,{'\n'}sin ruido.
+              Encontrá tu foco.
             </Text>
             <Text style={styles.subtitle}>
               Pomodoro, videos de YouTube y lluvia para acompañar tus horas de
@@ -79,9 +83,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.primaryText}>
-                  Abrir Complete Focus + YouTube
-                </Text>
+                <Text style={styles.primaryText}>{focusCta}</Text>
               </Pressable>
 
               <Pressable
@@ -97,11 +99,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
             </View>
           </View>
 
-          <HomeTimerCard
-            pomodoro={pomodoro}
-            wide={wideHero}
-            onOpenFocus={() => onNavigate('focus')}
-          />
+          <HomeTimerCard pomodoro={pomodoro} wide={wideHero} />
         </View>
 
         <View style={[styles.bottomRow, narrow && styles.bottomRowNarrow]}>
@@ -109,7 +107,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
 
           <View style={[styles.rainMeta, narrow && styles.rainMetaNarrow]}>
             {!narrow ? (
-              <Text style={styles.rainMetaText}>Lluvia · 3 escenas</Text>
+              <Text style={styles.rainMetaText}>Lluvia · café y estudio</Text>
             ) : null}
             <View style={styles.dots}>
               {Array.from({ length: RAIN_SCENE_COUNT }, (_, dot) => (
@@ -172,11 +170,14 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   eyebrow: {
-    color: 'rgba(255,255,255,0.68)',
+    color: 'rgba(255,255,255,0.72)',
     fontSize: 11,
     letterSpacing: 1.7,
     textTransform: 'uppercase',
     textAlign: 'center',
+    textShadowColor: 'rgba(2, 8, 16, 0.8)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 8,
   },
   title: {
     color: colors.onAccent,
@@ -185,6 +186,9 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     letterSpacing: -1.8,
     textAlign: 'center',
+    textShadowColor: 'rgba(2, 8, 16, 0.55)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 18,
   },
   titleNarrow: {
     fontSize: 38,
@@ -193,10 +197,13 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     maxWidth: 560,
-    color: 'rgba(255,255,255,0.78)',
+    color: 'rgba(255,255,255,0.82)',
     fontSize: 15,
     lineHeight: 23,
     textAlign: 'center',
+    textShadowColor: 'rgba(2, 8, 16, 0.85)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 10,
   },
   actions: {
     flexDirection: 'row',
@@ -206,8 +213,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   primary: {
-    height: 48,
+    minHeight: 48,
+    maxWidth: '100%',
     paddingHorizontal: 22,
+    paddingVertical: 10,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -216,7 +225,9 @@ const styles = StyleSheet.create({
   primaryText: {
     color: colors.text,
     fontSize: 14,
+    lineHeight: 18,
     fontWeight: '600',
+    textAlign: 'center',
   },
   secondary: {
     height: 48,
@@ -256,11 +267,14 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   rainMetaText: {
-    color: 'rgba(255,255,255,0.48)',
+    color: 'rgba(255,255,255,0.58)',
     fontSize: 9.5,
     fontWeight: '600',
     letterSpacing: 1.2,
     textTransform: 'uppercase',
+    textShadowColor: 'rgba(2, 8, 16, 0.8)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   dots: {
     flexDirection: 'row',

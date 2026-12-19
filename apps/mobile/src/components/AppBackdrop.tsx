@@ -14,9 +14,9 @@ import {
 } from 'react-native';
 
 const RAIN_IMAGES = [
-  require('../../assets/rain/rain-1.png'),
-  require('../../assets/rain/rain-2.png'),
-  require('../../assets/rain/rain-3.png'),
+  require('../../assets/rain/rain-1.jpg'),
+  require('../../assets/rain/rain-2.jpg'),
+  require('../../assets/rain/rain-3.jpg'),
 ];
 
 const ROTATE_MS = 9000;
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   },
   shade: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(8, 18, 31, 0.44)',
+    backgroundColor: 'rgba(6, 15, 27, 0.44)',
   },
   content: {
     flex: 1,
