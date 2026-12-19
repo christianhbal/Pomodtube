@@ -45,7 +45,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │       │   ├── focusBackground.ts    # Fondo sincronizado por cuenta
 │   │       │   └── sessionHistory.ts     # Historial local/caché + estadísticas
 │   │       └── theme.ts
-│   │   └── assets/rain/                  # 3 fotos de lluvia con café y estudio para toda la app
+│   │   └── assets/rain/                  # 3 fotos de ambientes lluviosos (café y estudio) para toda la app
 │   └── backend/         # Fastify + TypeScript — backend
 │       ├── src/
 │       │   ├── account.ts   # GET/PATCH/DELETE /v1/account
@@ -113,8 +113,9 @@ El registro pide el `SIGNUP_CODE` configurado en el backend.
 El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
 que se camufla con el fondo. Tiene cuatro pestañas con iconos:
 
-- **Home** (casa): portada con logo grande, tres fotos de lluvia con café y
-  estudio que rotan solas, **frase del día** arriba a la derecha, **racha diaria**
+- **Home** (casa): portada con logo grande, tres fotos de ambientes lluviosos
+  (ventanas de café y estudio) que rotan solas, **frase del día** arriba a la
+  derecha, **racha diaria**
   abajo a la izquierda y un **Pomodoro / Focus funcional centrado** más grande
   que comparte el motor del timer con Complete Focus. Desde ahí también se abre
   Complete Focus + YouTube (si no hay sesión, el botón pide iniciar sesión para
