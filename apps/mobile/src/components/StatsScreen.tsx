@@ -76,6 +76,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
+    justifyContent: 'center',
     paddingTop: 34,
     paddingBottom: 34,
     gap: 18,
