@@ -4,117 +4,93 @@ export type DailyQuote = {
 };
 
 /**
- * Frases precargadas de personas reconocidas: rotan una por día según la fecha
- * local. No usa red, API key ni cuota, así que funciona igual sin conexión.
+ * Frases de Robert Greene: rotan una por día según la fecha local. No usa red,
+ * API key ni cuota, así que funciona igual sin conexión.
  */
 const QUOTES: DailyQuote[] = [
   {
-    text: 'La disciplina es el puente entre las metas y los logros.',
-    author: 'Jim Rohn',
+    text: 'El futuro pertenece a quienes aprenden más habilidades y las combinan de maneras creativas.',
+    author: 'Robert Greene',
   },
   {
-    text: 'El éxito es la suma de pequeños esfuerzos repetidos día tras día.',
-    author: 'Robert Collier',
-  },
-  { text: 'Haz de cada día tu obra maestra.', author: 'John Wooden' },
-  {
-    text: 'La mejor manera de predecir el futuro es crearlo.',
-    author: 'Peter Drucker',
+    text: 'La maestría no es producto del genio ni del talento: es el resultado del tiempo y de una concentración intensa en un campo del conocimiento.',
+    author: 'Robert Greene',
   },
   {
-    text: 'No es que tengamos poco tiempo, sino que perdemos mucho de él.',
-    author: 'Séneca',
+    text: 'El poder supremo en la vida es ser completamente autosuficiente, completamente uno mismo.',
+    author: 'Robert Greene',
   },
   {
-    text: 'El que tiene un porqué para vivir puede soportar casi cualquier cómo.',
-    author: 'Friedrich Nietzsche',
+    text: 'Gana con tus acciones, nunca con tus argumentos.',
+    author: 'Robert Greene',
   },
   {
-    text: 'El futuro pertenece a quienes creen en la belleza de sus sueños.',
-    author: 'Eleanor Roosevelt',
+    text: 'Nunca opaques a quien está por encima de ti.',
+    author: 'Robert Greene',
   },
   {
-    text: 'La educación es el arma más poderosa que puedes usar para cambiar el mundo.',
-    author: 'Nelson Mandela',
+    text: 'Tu reputación es la base de tu poder: protégela con tu vida.',
+    author: 'Robert Greene',
   },
   {
-    text: 'La única forma de hacer un gran trabajo es amar lo que haces.',
-    author: 'Steve Jobs',
+    text: 'Di menos de lo necesario.',
+    author: 'Robert Greene',
   },
   {
-    text: 'El genio es un uno por ciento de inspiración y un noventa y nueve por ciento de transpiración.',
-    author: 'Thomas Edison',
+    text: 'Usa la ausencia para aumentar el respeto y el honor.',
+    author: 'Robert Greene',
   },
   {
-    text: 'Nunca consideres el estudio como una obligación, sino como una oportunidad para penetrar en el bello y maravilloso mundo del saber.',
-    author: 'Albert Einstein',
+    text: 'No te aísles: el aislamiento es peligroso.',
+    author: 'Robert Greene',
   },
   {
-    text: 'Un viaje de mil millas comienza con un paso.',
-    author: 'Lao-Tsé',
+    text: 'Concentra tus fuerzas al máximo en un solo punto.',
+    author: 'Robert Greene',
   },
   {
-    text: 'No cuentes los días, haz que los días cuenten.',
-    author: 'Muhammad Ali',
+    text: 'Recréate a ti mismo.',
+    author: 'Robert Greene',
   },
   {
-    text: 'La imaginación es más importante que el conocimiento.',
-    author: 'Albert Einstein',
+    text: 'Mantén tus manos limpias.',
+    author: 'Robert Greene',
   },
   {
-    text: 'Nada en la vida debe ser temido, solo comprendido.',
-    author: 'Marie Curie',
+    text: 'La timidez es peligrosa: es mejor actuar con audacia.',
+    author: 'Robert Greene',
   },
   {
-    text: 'El arte de vencer se aprende en las derrotas.',
-    author: 'Simón Bolívar',
+    text: 'Planifica hasta el final.',
+    author: 'Robert Greene',
   },
   {
-    text: 'Nunca es tarde para ser lo que podrías haber sido.',
-    author: 'George Eliot',
+    text: 'Haz que tus logros parezcan naturales y sin esfuerzo.',
+    author: 'Robert Greene',
   },
   {
-    text: 'Vivir es la cosa más rara del mundo; la mayoría de la gente solo existe.',
-    author: 'Oscar Wilde',
+    text: 'Actúa como un rey para que te traten como a uno.',
+    author: 'Robert Greene',
   },
   {
-    text: 'La esperanza es el sueño del hombre despierto.',
-    author: 'Aristóteles',
-  },
-  { text: 'Pienso, luego existo.', author: 'René Descartes' },
-  { text: 'Solo sé que no sé nada.', author: 'Sócrates' },
-  { text: 'El conocimiento es poder.', author: 'Francis Bacon' },
-  {
-    text: 'Actuar es fácil, pensar es difícil; actuar según se piensa es aún más difícil.',
-    author: 'Johann Wolfgang von Goethe',
+    text: 'Domina el arte de la oportunidad.',
+    author: 'Robert Greene',
   },
   {
-    text: 'No hay viento favorable para el que no sabe a dónde va.',
-    author: 'Séneca',
+    text: 'Desprecia lo que no puedes tener: ignorarlo es la mejor venganza.',
+    author: 'Robert Greene',
   },
   {
-    text: 'La vida es lo que pasa cuando estás ocupado haciendo otros planes.',
-    author: 'John Lennon',
+    text: 'Piensa como quieras, pero compórtate como los demás.',
+    author: 'Robert Greene',
   },
   {
-    text: 'No importa lo lento que vayas, mientras no te detengas.',
-    author: 'Confucio',
+    text: 'En la victoria, aprende cuándo detenerte.',
+    author: 'Robert Greene',
   },
   {
-    text: 'Lo que no me mata me hace más fuerte.',
-    author: 'Friedrich Nietzsche',
-  },
-  {
-    text: 'El hombre que mueve montañas empieza arrastrando pequeñas piedras.',
-    author: 'Confucio',
-  },
-  {
-    text: 'Si crees que la educación es cara, prueba con la ignorancia.',
-    author: 'Derek Bok',
-  },
-  {
-    text: 'La mente es todo. En lo que piensas te conviertes.',
-    author: 'Buda',
+    text: 'Cuanto más flexible seas, más poder tendrás.',
+    author: 'Robert Greene',
   },
 ];
 

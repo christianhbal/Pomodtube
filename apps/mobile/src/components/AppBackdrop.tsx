@@ -1,35 +1,28 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
   type ReactNode,
 } from 'react';
 import {
   Animated,
+  Easing,
   Image,
-  Platform,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import {
+  RAIN_IMAGES,
+  RAIN_ROTATE_MS,
+  RAIN_SCENE_COUNT,
+  RainSceneContext,
+} from './appBackdropShared';
 
-const RAIN_IMAGES = [
-  require('../../assets/rain/rain-1.jpg'),
-  require('../../assets/rain/rain-2.jpg'),
-  require('../../assets/rain/rain-3.jpg'),
-];
+export { RAIN_SCENE_COUNT, useRainSceneIndex } from './appBackdropShared';
 
-const ROTATE_MS = 9000;
-const useNativeDriver = Platform.OS !== 'web';
-
-export const RAIN_SCENE_COUNT = RAIN_IMAGES.length;
-
-const RainSceneContext = createContext(0);
-
-/** Escena actual de lluvia, compartida con Home para los indicadores. */
-export function useRainSceneIndex(): number {
-  return useContext(RainSceneContext);
-}
+const FADE_OUT_MS = 850;
+const FADE_IN_MS = 1100;
+const PAN_HALF_MS = 19_000;
 
 type Props = {
   children: ReactNode;
@@ -37,40 +30,90 @@ type Props = {
 };
 
 /**
- * Fondo vivo único de toda la app: las escenas de lluvia rotan acá y siguen
- * su ciclo aunque cambies de pestaña, así ninguna pantalla parece otra app.
+ * Fondo vivo de la app en nativo: las escenas de lluvia se cruzan y panean
+ * lento con el driver nativo (transform/opacity), sin trabajo de JS por frame.
  */
 export function AppBackdrop({ children, overlay }: Props) {
   const [index, setIndex] = useState(0);
   const [fade] = useState(() => new Animated.Value(1));
+  const [pan] = useState(() => new Animated.Value(0));
+  const { width, height } = useWindowDimensions();
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pan, {
+          toValue: 1,
+          duration: PAN_HALF_MS,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pan, {
+          toValue: 0,
+          duration: PAN_HALF_MS,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+
+    loop.start();
+    return () => loop.stop();
+  }, [pan]);
 
   useEffect(() => {
     const id = setInterval(() => {
       Animated.timing(fade, {
         toValue: 0,
-        duration: 850,
-        useNativeDriver,
+        duration: FADE_OUT_MS,
+        useNativeDriver: true,
       }).start(() => {
-        setIndex((current) => (current + 1) % RAIN_IMAGES.length);
+        setIndex((current) => (current + 1) % RAIN_SCENE_COUNT);
         Animated.timing(fade, {
           toValue: 1,
-          duration: 1100,
-          useNativeDriver,
+          duration: FADE_IN_MS,
+          useNativeDriver: true,
         }).start();
       });
-    }, ROTATE_MS);
+    }, RAIN_ROTATE_MS);
 
     return () => clearInterval(id);
   }, [fade]);
 
+  const driftX = pan.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-width * 0.022, width * 0.022],
+  });
+  const driftY = pan.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-height * 0.012, height * 0.012],
+  });
+  const zoom = pan.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1.12, 1.17, 1.12],
+  });
+
   return (
     <View style={styles.root}>
       <Animated.View style={[styles.background, { opacity: fade }]}>
-        <Image
-          source={RAIN_IMAGES[index]}
-          style={styles.image}
-          resizeMode="cover"
-        />
+        <Animated.View
+          style={[
+            styles.pan,
+            {
+              transform: [
+                { translateX: driftX },
+                { translateY: driftY },
+                { scale: zoom },
+              ],
+            },
+          ]}
+        >
+          <Image
+            source={RAIN_IMAGES[index]}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        </Animated.View>
       </Animated.View>
 
       <View style={styles.shade} pointerEvents="none" />
@@ -90,6 +133,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   background: {
+    ...StyleSheet.absoluteFill,
+  },
+  pan: {
     ...StyleSheet.absoluteFill,
   },
   image: {
