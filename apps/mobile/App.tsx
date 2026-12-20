@@ -1,6 +1,6 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -38,6 +38,17 @@ function AppShell() {
       auth.status === 'authenticated' ? auth.syncSession : undefined,
   });
   const [tab, setTab] = useState<TabKey>('main');
+  const previousAuthStatus = useRef(auth.status);
+
+  // Al iniciar sesión (o registrarse), volver siempre a Home.
+  useEffect(() => {
+    const previous = previousAuthStatus.current;
+    previousAuthStatus.current = auth.status;
+
+    if (previous !== 'authenticated' && auth.status === 'authenticated') {
+      setTab('main');
+    }
+  }, [auth.status]);
 
   const timerRunning = pomodoro.running || pomodoro.tryhard.running;
   const focusRunning =

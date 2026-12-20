@@ -26,7 +26,6 @@ export function HomeTimerCard({ pomodoro, wide }: Props) {
     total,
     progress,
     running,
-    completed,
     cycle,
     cycleSize,
     toggle,
@@ -208,14 +207,6 @@ export function HomeTimerCard({ pomodoro, wide }: Props) {
           )}
         </View>
       </View>
-
-      <View style={styles.footer}>
-        <Text style={styles.footerText} numberOfLines={1}>
-          {free
-            ? 'Sin límite de tiempo'
-            : `${completed} ${completed === 1 ? 'sesión completada' : 'sesiones completadas'}`}
-        </Text>
-      </View>
     </View>
   );
 }
@@ -366,14 +357,5 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.88)',
     fontSize: 13,
     fontWeight: '500',
-  },
-  footer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footerText: {
-    color: 'rgba(255,255,255,0.48)',
-    fontSize: 11,
-    textAlign: 'center',
   },
 });
