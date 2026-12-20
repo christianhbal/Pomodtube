@@ -7,13 +7,20 @@ type Props = {
   compact?: boolean;
   onDark?: boolean;
   size?: number;
+  /** Escala del nombre respecto del icono (por defecto 0.56). */
+  wordScale?: number;
 };
 
 /**
- * Marca principal de Focora: el icono del reloj con lluvia + el nombre.
+ * Marca principal de Pomodtube: el icono del reloj con lluvia + el nombre.
  * El icono vive en assets/icon.png (y el logo completo en logo.jpg).
  */
-export function BrandLogo({ compact = false, onDark = false, size = 36 }: Props) {
+export function BrandLogo({
+  compact = false,
+  onDark = false,
+  size = 36,
+  wordScale = 0.56,
+}: Props) {
   return (
     <View style={styles.row}>
       <Image
@@ -35,15 +42,16 @@ export function BrandLogo({ compact = false, onDark = false, size = 36 }: Props)
 
       {!compact ? (
         <Text
+          numberOfLines={1}
           style={[
             styles.word,
             {
               color: onDark ? colors.onAccent : colors.text,
-              fontSize: size * 0.56,
+              fontSize: size * wordScale,
             },
           ]}
         >
-          focora
+          Pomodtube
         </Text>
       ) : null}
     </View>
@@ -66,6 +74,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   word: {
+    flexShrink: 1,
     fontWeight: '600',
     letterSpacing: -0.7,
   },

@@ -26,7 +26,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
     category: 'Agua',
     emoji: '🌧️',
     accent: '#9CCBFF',
-    tint: 'rgba(102, 164, 235, 0.16)',
+    tint: 'rgba(102, 164, 235, 0.30)',
     defaultVolume: 0.4,
     source: require('../../assets/sounds/rain.mp3'),
   },

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { safeId } from './validation.js';
 
 export const PHASES = ['focus', 'short', 'long'] as const;
 export type Phase = (typeof PHASES)[number];
@@ -17,7 +18,7 @@ export const MAX_SESSION_SECONDS = 4 * 60 * 60;
  */
 export const CreateSessionSchema = z
   .object({
-    id: z.string().min(1).max(64).optional(),
+    id: safeId().optional(),
     phase: z.enum(PHASES),
     startedAt: z.coerce.date(),
     endedAt: z.coerce.date(),

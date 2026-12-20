@@ -1,8 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
 import type { Session, User } from '@supabase/supabase-js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { env } from './env.js';
 import { supabaseAdmin, supabaseAuth } from './supabase.js';
 
 declare module 'fastify' {
@@ -13,26 +11,13 @@ declare module 'fastify' {
 }
 
 const CredentialsSchema = z.object({
-  email: z.string().email().max(254),
+  email: z.string().trim().email().max(254),
   password: z.string().min(8).max(128),
 });
 
-const RegisterSchema = CredentialsSchema.extend({
-  inviteCode: z.string().min(1).max(128),
-});
-
 const RefreshSchema = z.object({
-  refreshToken: z.string().min(1),
+  refreshToken: z.string().min(1).max(2048),
 });
-
-/** Comparación en tiempo constante para el código de invitación. */
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a, 'utf8');
-  const right = Buffer.from(b, 'utf8');
-
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
-}
 
 function displayNameOf(user: User): string {
   const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
@@ -88,17 +73,10 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     '/register',
     { config: { rateLimit: { max: 5, timeWindow: '1 minute' } } },
     async (request, reply) => {
-      const result = RegisterSchema.safeParse(request.body);
+      const result = CredentialsSchema.safeParse(request.body);
 
       if (!result.success) {
         return reply.status(400).send({ error: 'validation_error' });
-      }
-
-      if (
-        !env.SIGNUP_CODE ||
-        !safeEqual(result.data.inviteCode, env.SIGNUP_CODE)
-      ) {
-        return reply.status(403).send({ error: 'invalid_invite_code' });
       }
 
       const email = result.data.email.toLowerCase();

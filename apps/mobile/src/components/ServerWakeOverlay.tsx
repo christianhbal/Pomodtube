@@ -89,7 +89,7 @@ export function ServerWakeOverlay() {
       />
       <View style={styles.bgShade} />
       <View style={styles.card}>
-        <Text style={styles.eyebrow}>FOCORA</Text>
+        <Text style={styles.eyebrow}>POMODTUBE</Text>
 
         {phase === 'checking' ? (
           <>

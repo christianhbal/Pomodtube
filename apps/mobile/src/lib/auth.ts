@@ -222,12 +222,11 @@ export function loginWithPassword(
   return authRequest('/v1/auth/login', { email, password });
 }
 
-export function registerWithInvite(
+export function registerWithPassword(
   email: string,
   password: string,
-  inviteCode: string,
 ): Promise<AuthSession> {
-  return authRequest('/v1/auth/register', { email, password, inviteCode });
+  return authRequest('/v1/auth/register', { email, password });
 }
 
 export async function refreshStoredSession(): Promise<AuthSession | null> {
@@ -416,8 +415,6 @@ export function authErrorMessage(error: unknown): string {
   switch (error.code) {
     case 'invalid_credentials':
       return 'Email o contraseña incorrectos.';
-    case 'invalid_invite_code':
-      return 'El código de invitación no es correcto.';
     case 'email_taken':
       return 'Ese email ya está registrado.';
     case 'validation_error':

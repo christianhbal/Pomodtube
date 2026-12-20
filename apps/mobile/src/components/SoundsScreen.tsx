@@ -53,10 +53,16 @@ function SoundCard({
             styles.iconWrap,
             {
               backgroundColor: sound.tint,
-              borderColor: selected ? sound.accent : glass.borderSoft,
+              borderColor: selected ? sound.accent : glass.borderStrong,
+              shadowColor: sound.accent,
+              shadowOpacity: selected ? 0.4 : 0.24,
             },
           ]}
         >
+          <View
+            pointerEvents="none"
+            style={[styles.iconGlow, { backgroundColor: sound.tint }]}
+          />
           <Text style={styles.icon}>{sound.emoji}</Text>
         </View>
 
@@ -450,10 +456,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 10,
+    elevation: 4,
+    overflow: 'hidden',
+  },
+  iconGlow: {
+    ...StyleSheet.absoluteFill,
+    opacity: 0.6,
   },
   icon: {
     fontSize: 22,
     lineHeight: 26,
+    textShadowColor: 'rgba(0, 0, 0, 0.55)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   playButton: {
     width: 40,

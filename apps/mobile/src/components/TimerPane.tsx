@@ -278,7 +278,7 @@ export function TimerPane({ pomodoro }: Props) {
           onSave={background.save}
           onRemove={background.clear}
           error={background.error}
-          compact={size.width > 0 && size.width < 760}
+          compact={size.width > 0 && size.width < 660}
         />
       ) : null}
     </View>

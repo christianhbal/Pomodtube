@@ -1,6 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { env } from './env.js';
 
+/**
+ * Todas las consultas usan el query builder de Supabase (PostgREST): los
+ * filtros y valores viajan como parámetros, nunca como SQL concatenado. No
+ * agregar SQL crudo ni `.or()`/`.filter()` con texto que venga del usuario.
+ */
 const baseOptions = {
   auth: {
     persistSession: false,

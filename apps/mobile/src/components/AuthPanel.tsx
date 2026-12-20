@@ -19,7 +19,6 @@ export function AuthPanel() {
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +29,7 @@ export function AuthPanel() {
 
     const cleanEmail = email.trim();
 
-    if (!cleanEmail || !password || (isRegister && !inviteCode.trim())) {
+    if (!cleanEmail || !password) {
       setError('Completá todos los campos.');
       return;
     }
@@ -40,7 +39,7 @@ export function AuthPanel() {
 
     try {
       if (isRegister) {
-        await register(cleanEmail, password, inviteCode.trim());
+        await register(cleanEmail, password);
       } else {
         await login(cleanEmail, password);
       }
@@ -131,24 +130,6 @@ export function AuthPanel() {
           editable={!loading}
           onSubmitEditing={submit}
         />
-
-        {isRegister ? (
-          <TextInput
-            value={inviteCode}
-            onChangeText={(value) => {
-              setInviteCode(value);
-              if (error) setError(null);
-            }}
-            placeholder="Código de invitación"
-            placeholderTextColor={glass.faint}
-            selectionColor={glass.accent}
-            style={styles.input}
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!loading}
-            onSubmitEditing={submit}
-          />
-        ) : null}
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 

@@ -4,10 +4,11 @@ import { z } from 'zod';
 import { requireUser } from './auth.js';
 import { supabaseAdmin } from './supabase.js';
 import { updateUserMetadata } from './userMetadata.js';
+import { safeOptionalText } from './validation.js';
 
 const PatchAccountSchema = z
   .object({
-    displayName: z.string().trim().max(60).optional(),
+    displayName: safeOptionalText(60).optional(),
     email: z.string().trim().email().max(254).optional(),
     password: z.string().min(8).max(128).optional(),
   })

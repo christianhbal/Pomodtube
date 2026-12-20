@@ -4,13 +4,14 @@ import { z } from 'zod';
 import { requireUser } from './auth.js';
 import { supabaseForUser } from './supabase.js';
 import { getUserMetadata, updateUserMetadata } from './userMetadata.js';
+import { safeText } from './validation.js';
 
 const GOAL_KINDS = ['goal', 'exam'] as const;
 export type GoalKind = (typeof GOAL_KINDS)[number];
 
 const CreateGoalSchema = z.object({
   kind: z.enum(GOAL_KINDS),
-  title: z.string().trim().min(1).max(120),
+  title: safeText(120),
 });
 
 const UpdateGoalSchema = z.object({
@@ -20,6 +21,9 @@ const UpdateGoalSchema = z.object({
 const IdParamsSchema = z.object({ id: z.string().uuid() });
 
 const DONE_METADATA_KEY = 'doneGoalIds';
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_DONE_IDS = 200;
 
 type GoalRow = {
   id: string;
@@ -42,9 +46,12 @@ function toGoal(row: GoalRow, doneOverride?: boolean) {
 function readDoneIds(metadata: unknown): string[] {
   if (!metadata || typeof metadata !== 'object') return [];
   const raw = (metadata as Record<string, unknown>)[DONE_METADATA_KEY];
-  return Array.isArray(raw)
-    ? raw.filter((id): id is string => typeof id === 'string')
+  const ids = Array.isArray(raw)
+    ? raw.filter(
+        (id): id is string => typeof id === 'string' && UUID_RE.test(id),
+      )
     : [];
+  return [...new Set(ids)].slice(0, MAX_DONE_IDS);
 }
 
 /** Respaldo cuando la columna `goals.done` todavía no existe en Supabase. */

@@ -33,7 +33,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
     auth.user?.displayName?.trim() ||
     auth.user?.email?.split('@')[0] ||
     null;
-  const greeting = name ? `Hola, ${name}` : 'Focora · enfoque con calma';
+  const greeting = name ? `Hola, ${name}` : 'Pomodtube · enfoque con calma';
   const focusCta =
     auth.status === 'anonymous'
       ? 'Iniciá sesión para acceder a YouTube'
@@ -50,10 +50,14 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.top}>
-          <BrandLogo onDark size={narrow ? 52 : 68} />
+        <View style={[styles.top, narrow && styles.topNarrow]}>
+          <BrandLogo
+            onDark
+            size={narrow ? 52 : 68}
+            wordScale={narrow ? 0.47 : undefined}
+          />
           {narrow ? (
-            <Text style={styles.date} numberOfLines={1}>
+            <Text style={styles.date} numberOfLines={2}>
               {todayLabel()}
             </Text>
           ) : (
@@ -152,12 +156,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 16,
   },
+  topNarrow: {
+    gap: 8,
+  },
   date: {
     flexShrink: 1,
     color: 'rgba(255,255,255,0.62)',
     fontSize: 10.5,
-    letterSpacing: 0.6,
+    lineHeight: 14,
+    letterSpacing: 0.5,
     marginTop: 4,
+    textAlign: 'right',
   },
   heroRow: {
     alignItems: 'center',

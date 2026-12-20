@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 import { requireUser } from './auth.js';
 import { CreateSessionSchema, type Phase } from './session.js';
 import { supabaseForUser } from './supabase.js';
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
+const LimitSchema = z.coerce.number().int().min(1).max(MAX_LIMIT);
 
 type SessionRow = {
   id: string;
@@ -31,12 +33,10 @@ function toSession(row: SessionRow) {
 
 export async function sessionRoutes(app: FastifyInstance): Promise<void> {
   app.get('/sessions', { preHandler: requireUser }, async (request) => {
-    const { limit } = request.query as { limit?: string };
-    const parsed = Number.parseInt(limit ?? '', 10);
+    const { limit } = request.query as { limit?: unknown };
+    const parsed = LimitSchema.safeParse(limit);
 
-    const safeLimit = Number.isFinite(parsed)
-      ? Math.min(Math.max(parsed, 1), MAX_LIMIT)
-      : DEFAULT_LIMIT;
+    const safeLimit = parsed.success ? parsed.data : DEFAULT_LIMIT;
 
     const supabase = supabaseForUser(request.accessToken);
     const { data, error } = await supabase

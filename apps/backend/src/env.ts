@@ -13,7 +13,6 @@ const EnvSchema = z.object({
   SUPABASE_URL: z.string().url(),
   SUPABASE_ANON_KEY: z.string().min(20),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
-  SIGNUP_CODE: z.string().min(8).optional(),
   // YouTube Data API v3: solo backend. Sin key, la app usa sugerencias curadas.
   YOUTUBE_API_KEY: z.string().min(1).optional(),
 });

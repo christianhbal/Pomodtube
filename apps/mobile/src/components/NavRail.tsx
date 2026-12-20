@@ -129,7 +129,7 @@ export function NavRail({ active, onChange, authenticated }: Props) {
               >
                 <NavGlyph
                   tab={tab.key}
-                  color={selected ? '#FFFFFF' : 'rgba(227,238,249,0.62)'}
+                  color={selected ? '#FFFFFF' : 'rgba(227,238,249,0.82)'}
                 />
 
                 {tab.key === 'profile' && authenticated ? (
@@ -279,47 +279,47 @@ const styles = StyleSheet.create({
   },
   speakerBox: {
     position: 'absolute',
-    left: 2,
-    top: 7.4,
+    left: 1.4,
+    top: 7.1,
     width: 4,
-    height: 5.2,
-    borderRadius: 1.2,
+    height: 5.8,
+    borderRadius: 1.3,
   },
   speakerCone: {
     position: 'absolute',
-    left: 5,
-    top: 5,
+    left: 4,
+    top: 3.6,
     width: 0,
     height: 0,
-    borderTopWidth: 5,
-    borderBottomWidth: 5,
-    borderRightWidth: 6,
+    borderTopWidth: 5.8,
+    borderBottomWidth: 5.8,
+    borderRightWidth: 7.2,
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
   },
   soundWave: {
     position: 'absolute',
-    width: 7,
-    height: 7,
-    borderTopWidth: 1.5,
-    borderRightWidth: 1.5,
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
     transform: [{ rotate: '45deg' }],
   },
   soundWaveInner: {
-    left: 6.4,
-    top: 6.5,
-    borderTopRightRadius: 3,
+    left: 9.7,
+    top: 7.3,
+    width: 4.2,
+    height: 4.2,
+    borderTopWidth: 1.7,
+    borderRightWidth: 1.7,
+    borderTopRightRadius: 2.4,
   },
   soundWaveOuter: {
-    left: 6.8,
-    top: 5.3,
-    width: 9.5,
-    height: 9.5,
-    borderTopWidth: 1.4,
-    borderRightWidth: 1.4,
-    borderTopRightRadius: 4,
+    left: 9,
+    top: 6,
+    width: 6.8,
+    height: 6.8,
+    borderTopWidth: 1.7,
+    borderRightWidth: 1.7,
+    borderTopRightRadius: 3.6,
   },
   bars: {
     height: 16,

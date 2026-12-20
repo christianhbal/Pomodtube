@@ -5,7 +5,8 @@ import { supabaseForUser } from './supabase.js';
 
 /** El cliente comprime y valida antes de subir; esto es el límite duro. */
 const MAX_IMAGE_CHARS = 900_000;
-const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,/;
+const IMAGE_DATA_URL =
+  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 const SaveBackgroundSchema = z.object({
   image: z.string().min(1).max(MAX_IMAGE_CHARS),

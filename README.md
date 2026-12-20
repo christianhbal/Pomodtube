@@ -1,4 +1,4 @@
-# Focora
+# Pomodtube
 
 Pomodoro con video de YouTube, lluvia y estadísticas en una app con menú
 lateral flotante. Monorepo TypeScript con frontend y backend separados.
@@ -8,13 +8,12 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 ├── apps/
 │   ├── mobile/          # App Expo (iOS, Android, web) — frontend
 │   │   ├── App.tsx      # Navegación por pestañas + timer compartido
-│   │   ├── middleware.ts # Basic Auth para el deploy web en Vercel
 │   │   ├── vercel.json   # Build web + headers de seguridad
 │   │   └── src/
 │   │       ├── components/
 │   │       │   ├── AppBackdrop.tsx        # Fondo de lluvia persistente y tema vidrio oscuro
 │   │       │   ├── NavRail.tsx           # Menú lateral flotante (Home, Focus + YouTube, Stats, Perfil)
-│   │       │   ├── BrandLogo.tsx         # Logo principal + nombre Focora
+│   │       │   ├── BrandLogo.tsx         # Logo principal + nombre Pomodtube
 │   │       │   ├── HomeScreen.tsx        # Home con logo, timer, racha y frase
 │   │       │   ├── HomeTimerCard.tsx     # Pomodoro y Focus funcionales en Home
 │   │       │   ├── DailyStreakCard.tsx   # Racha diaria de foco (abajo a la izquierda)
@@ -63,6 +62,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │       │   ├── youtube.ts   # Sugerencias según video e historial
 │       │   ├── youtubeHistory.ts # Historial de videos por usuario
 │       │   ├── userMetadata.ts # Respaldo en metadatos si falta SQL
+│       │   ├── validation.ts # Validación de texto e IDs (Zod)
 │       │   └── supabase.ts  # Clientes auth/admin/user
 │       └── .env.example
 ├── brand/               # Logo principal (SVG/PNG) e icono a sangre (SVG/PNG)
@@ -108,7 +108,8 @@ al teléfono, no a la PC.
 
 El timer funciona sin cuenta. **YouTube, las estadísticas y el perfil requieren
 iniciar sesión**; si no hay sesión, esas pestañas muestran el panel de acceso.
-El registro pide el `SIGNUP_CODE` configurado en el backend.
+El registro está abierto: cualquier persona puede crear una cuenta desde la app
+(el backend aplica un límite de 5 registros por minuto por IP).
 
 El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
 que se camufla con el fondo. Tiene cuatro pestañas con iconos:
@@ -170,11 +171,11 @@ El logo principal es el reloj con lluvia, sector verde y play:
 
 - `logo.jpg` (raíz): logo completo sobre fondo claro, tal como se pidió.
 - `brand/logo.svg`: fuente vectorial del logo completo.
-- `brand/focora-icon.svg` / `.png`: versión a sangre para iconos.
+- `brand/pomodtube-icon.svg` / `.png`: versión a sangre para iconos.
 - `apps/mobile/assets/icon.png`, `favicon.png` y `splash-icon.png`: iconos de la
   app generados desde el logo nuevo.
 - `apps/mobile/assets/flame.png`: llama (tintable) del widget de racha diaria.
-- `BrandLogo.tsx`: muestra el icono principal junto al nombre `focora`; en Home
+- `BrandLogo.tsx`: muestra el icono principal junto al nombre `Pomodtube`; en Home
   se usa grande (68 px en escritorio, 52 px en pantallas angostas) para que se
   vean los detalles.
 - `NavRail.tsx`: menú flotante solo con iconos (casa, video con play + reloj,
@@ -295,9 +296,10 @@ para crear usuarios.
    `focus_backgrounds`, agrega `done` a `goals` y crea la caché de YouTube.
 
 5. En **Authentication → Providers → Email**, desactivá
-   **"Allow new users to sign up"**. El registro de la app usa la
-   `service_role` y el código `SIGNUP_CODE`; nadie puede registrarse directo
-   contra Supabase.
+   **"Allow new users to sign up"**. El registro de la app crea usuarios
+   únicamente desde el backend con la `service_role` y `email_confirm: true`;
+   nadie puede registrarse directo contra Supabase. El endpoint de registro es
+   abierto y tiene rate limit de 5 pedidos por minuto.
 
 6. Arrancá:
 
@@ -314,7 +316,7 @@ En Render/Fly/Railway usá `HOST=0.0.0.0` y agregá la URL de la web a
 |---|---|---|---|
 | `GET` | `/health` | No | Estado del servicio |
 | `GET` | `/v1/config` | No | Duraciones por defecto |
-| `POST` | `/v1/auth/register` | Código de invitación | Crea usuario y devuelve JWT |
+| `POST` | `/v1/auth/register` | No (rate limit 5/min) | Crea usuario y devuelve JWT (registro abierto) |
 | `POST` | `/v1/auth/login` | No | Devuelve JWT + refresh token |
 | `POST` | `/v1/auth/refresh` | No | Renueva el JWT |
 | `GET` | `/v1/auth/me` | JWT | Usuario actual |
@@ -356,11 +358,11 @@ npm run lint          # mobile
 npm run backend:build # compila el backend a dist/
 ```
 
-## Publicar la web en Vercel (privada)
+## Publicar la web en Vercel
 
 Vercel te da un dominio gratis `https://tu-app.vercel.app`; no hace falta
-comprar uno. La web queda protegida con usuario y contraseña por
-`apps/mobile/middleware.ts`.
+comprar uno. La web es pública: se abre directamente, sin usuario ni
+contraseña.
 
 ### 1. Probar el build local
 
@@ -379,32 +381,26 @@ npm run build:web -w @foco/mobile
    - **Build Command**: `npm run build:web`
    - **Output Directory**: `dist`
 4. En **Environment Variables** agregá:
-   - `APP_USER` → el usuario que vas a compartir
-   - `APP_PASSWORD` → una contraseña larga
    - `EXPO_PUBLIC_API_URL` → la URL pública del backend
 5. Deploy. En el backend, agregá la URL de Vercel a `CORS_ORIGINS` y cargá
    `YOUTUBE_API_KEY` (junto con las variables de Supabase, si no estaban).
 
-La web queda protegida por Basic Auth. Sin credenciales, Vercel responde
-`401`; si faltan `APP_USER` o `APP_PASSWORD`, responde `500` (fail closed).
+La app se abre directamente y el registro está abierto desde la propia pantalla
+de acceso.
 
 ### 3. Compartir
 
-Pasale a tus amigos:
+Pasale a tus amigos la URL:
 
 - URL: `https://tu-app.vercel.app`
-- Usuario: el de `APP_USER`
-- Contraseña: la de `APP_PASSWORD`
 
-El navegador les va a pedir esos datos una vez. No necesitan cuenta de Vercel.
+No necesitan credenciales extra para entrar; crean su cuenta desde la app.
 
 ### Notas
 
 - Las estadísticas se guardan en Supabase por usuario (RLS). La app se conecta
   al backend en el próximo paso.
 - La key de YouTube ya no viaja en el bundle web: vive solo en el backend.
-- Si cambiás `APP_USER` o `APP_PASSWORD`, hacé un redeploy para que tome los
-  valores nuevos.
 
 ---
 
@@ -419,14 +415,15 @@ El navegador les va a pedir esos datos una vez. No necesitan cuenta de Vercel.
 | API expuesta a la red | Bind por defecto a `127.0.0.1`, no `0.0.0.0` |
 | CORS abierto | Allowlist explícita; sin `*` y sin credenciales |
 | Fuerza bruta / abuso | Rate limit global (100/min) y auth (5-20/min) |
-| Inputs malformados | Validación Zod de todo lo que entra |
+| Inputs malformados | Validación Zod de todo lo que entra, con largos máximos y sin caracteres de control |
+| Inyección SQL | Sin SQL concatenado: Supabase/PostgREST parametriza filtros y valores; entradas, IDs, emails y data URLs de imagen se validan con Zod antes de consultar |
 | Inyección / XSS en el WebView | La URL se construye solo con un ID de 11 caracteres (`[A-Za-z0-9_-]`) |
 | Navegación del WebView a sitios ajenos | `onShouldStartLoadWithRequest` permite solo YouTube/Google |
 | Acceso a archivos locales desde el WebView | `allowFileAccess={false}` |
 | Contenido mixto HTTP | `mixedContentMode="never"` |
 | Fuga de tokens en logs | `redact` de `authorization` y `cookie` |
 | Filtración de errores internos | Handler devuelve códigos genéricos; stack solo en logs |
-| Timing attacks en el código de invitación | `timingSafeEqual` |
+| Abuso del registro abierto | Rate limit de 5 registros por minuto por IP + límites de tamaño de body |
 | Acceso a datos de otro usuario | RLS en Postgres + JWT validado en el backend |
 | Escalada con `service_role` | Solo backend; nunca en la app |
 | Eliminación de cuenta | Requiere JWT propio + confirmación explícita en la UI; borra en cascada |

@@ -9,6 +9,16 @@ import {
 import { glass, radius } from '../theme';
 import type { FocusBackgroundControlProps } from './FocusBackgroundControl.types';
 
+function PhotoGlyph() {
+  return (
+    <View style={styles.photoGlyph}>
+      <View style={styles.photoSun} />
+      <View style={styles.photoHillBack} />
+      <View style={styles.photoHill} />
+    </View>
+  );
+}
+
 const MAX_SIDE = 1600;
 const JPEG_QUALITY = 0.82;
 const MAX_DATA_URL_LENGTH = 850_000;
@@ -137,6 +147,7 @@ export function FocusBackgroundControl({
   };
 
   const message = localError ?? error;
+  const label = image ? 'Cambiar fondo' : 'Elegir fondo';
 
   return (
     <View style={styles.anchor} pointerEvents="box-none">
@@ -146,21 +157,25 @@ export function FocusBackgroundControl({
             onPress={choose}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel={
-              image ? 'Cambiar imagen de fondo' : 'Elegir imagen de fondo'
-            }
+            accessibilityLabel={label}
             style={({ pressed }) => [
               styles.button,
+              image && styles.buttonWithPhoto,
               compact && styles.buttonCompact,
               (pressed || busy) && styles.buttonPressed,
             ]}
           >
             {busy ? (
-              <ActivityIndicator color={glass.muted} size="small" />
+              <ActivityIndicator color={glass.text} size="small" />
             ) : (
-              <Text style={[styles.buttonText, compact && styles.buttonIcon]}>
-                {compact ? '🖼' : image ? 'Cambiar' : 'Fondo'}
-              </Text>
+              <View style={styles.buttonContent}>
+                <PhotoGlyph />
+                {compact ? null : (
+                  <Text style={styles.buttonText} numberOfLines={1}>
+                    {label}
+                  </Text>
+                )}
+              </View>
             )}
           </Pressable>
 
@@ -171,6 +186,7 @@ export function FocusBackgroundControl({
               accessibilityLabel="Quitar imagen de fondo"
               style={({ pressed }) => [
                 styles.remove,
+                compact && styles.removeCompact,
                 pressed && styles.buttonPressed,
               ]}
             >
@@ -207,69 +223,132 @@ const styles = StyleSheet.create({
   },
   group: {
     alignItems: 'flex-end',
-    gap: 5,
+    gap: 6,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 7,
   },
   column: {
     alignItems: 'center',
     gap: 6,
   },
   button: {
-    height: 30,
-    minWidth: 62,
-    paddingHorizontal: 11,
+    height: 34,
+    paddingHorizontal: 12,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: glass.panelStrong,
+    backgroundColor: 'rgba(7, 16, 28, 0.78)',
     borderWidth: 1,
-    borderColor: glass.border,
-    opacity: 0.95,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    shadowColor: '#000000',
+    shadowOpacity: 0.32,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  buttonWithPhoto: {
+    borderColor: 'rgba(169, 213, 255, 0.42)',
+    backgroundColor: 'rgba(8, 21, 36, 0.84)',
   },
   buttonCompact: {
-    width: 32,
-    minWidth: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     paddingHorizontal: 0,
-    borderRadius: 16,
-    opacity: 0.9,
+    borderRadius: 17,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
   buttonPressed: {
-    opacity: 0.65,
+    opacity: 0.68,
   },
   buttonText: {
-    color: glass.textSoft,
-    fontSize: 11,
+    color: '#EDF6FF',
+    fontSize: 11.5,
     fontWeight: '600',
-    letterSpacing: 0.2,
+    letterSpacing: 0.15,
   },
-  buttonIcon: {
-    fontSize: 15,
-    letterSpacing: 0,
+  photoGlyph: {
+    width: 17,
+    height: 14,
+    borderRadius: 3.2,
+    borderWidth: 1.4,
+    borderColor: 'rgba(213, 234, 255, 0.88)',
+    backgroundColor: 'rgba(156, 203, 255, 0.12)',
+    overflow: 'hidden',
+  },
+  photoSun: {
+    position: 'absolute',
+    top: 2.2,
+    right: 2.4,
+    width: 2.8,
+    height: 2.8,
+    borderRadius: 1.4,
+    backgroundColor: '#CBE4FF',
+  },
+  photoHillBack: {
+    position: 'absolute',
+    left: 1,
+    bottom: -0.5,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderBottomWidth: 6.4,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: 'rgba(156, 203, 255, 0.48)',
+  },
+  photoHill: {
+    position: 'absolute',
+    left: 5,
+    bottom: -0.5,
+    width: 0,
+    height: 0,
+    borderLeftWidth: 4.5,
+    borderRightWidth: 4.5,
+    borderBottomWidth: 5.4,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: '#A9D5FF',
   },
   remove: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: glass.panelStrong,
+    backgroundColor: 'rgba(7, 16, 28, 0.72)',
     borderWidth: 1,
-    borderColor: glass.border,
-    opacity: 0.95,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    shadowColor: '#000000',
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  removeCompact: {
+    alignSelf: 'center',
   },
   removeText: {
     color: glass.danger,
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 18,
     fontWeight: '500',
+    marginTop: -1,
   },
   error: {
-    maxWidth: 150,
+    maxWidth: 180,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(7, 16, 28, 0.72)',
     color: glass.danger,
     fontSize: 10,
     lineHeight: 13,
