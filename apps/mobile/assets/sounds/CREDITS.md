@@ -6,7 +6,7 @@ Los seis loops de `assets/sounds/` son grabaciones de campo reales publicadas ba
 | --- | --- | --- | --- | --- |
 | `rain.mp3` | Lluvia | [Rain Falling On The Greenhouse](https://freesound.org/people/WhiteNoiseSleeper/sounds/725603/) | WhiteNoiseSleeper | CC0 |
 | `heavy-rain.mp3` | Lluvia fuerte | [Heavy Rain Sound - Inu Etc.mp3](https://freesound.org/people/inuetc/sounds/507902/) | inuetc | CC0 |
-| `storm.mp3` | Tormenta | [Rain and thunder in Thailand](https://freesound.org/people/felix.blume/sounds/447510/) | felix.blume | CC0 |
+| `storm.mp3` | Tormenta | [Heavy Rain, Distant Thunder](https://freesound.org/people/Kinoton/sounds/393560/) | Kinoton | CC0 |
 | `wind.mp3` | Viento | [Wheat in the Wind](https://freesound.org/people/bdvictor/sounds/240914/) | bdvictor | CC0 |
 | `ocean.mp3` | Olas | [Beach Waves 04.wav](https://freesound.org/people/DylanTheFish/sounds/463250/) | DylanTheFish | CC0 |
 | `fireplace.mp3` | Fogata | [fire crackles](https://freesound.org/people/florianreichelt/sounds/563766/) | florianreichelt | CC0 |
@@ -17,7 +17,7 @@ Notas de las grabaciones originales:
 
 - **Lluvia**: lluvia ligera/media sobre el techo de un invernadero; Zoom H1 con dos micrófonos Luhd.
 - **Lluvia fuerte**: grabación de campo de lluvia densa.
-- **Tormenta**: pueblo de Ban Na Tin (Krabi, Tailandia); Schoeps CCM4x2 en ORTF con Cinela, Sound Devices 633, original a 96 kHz/24 bit.
+- **Tormenta**: noche de tormenta en la ciudad; lluvia torrencial y truenos que ruedan, sin pájaros ni voces. A-B estéreo de 40 cm; DR-60D MkII con 2x Mk 012 omnidireccionales; el autor aplicó EQ para recuperar agudos.
 - **Viento**: viento suave en un campo de trigo (Kentucky, EE. UU.), con pájaros ocasionales.
 - **Olas**: olas de playa en St. George Island (Florida, EE. UU.); Tascam DR40.
 - **Fogata**: chasquidos de leña y brasas.
@@ -36,7 +36,7 @@ Se partió de las previsualizaciones HQ de Freesound (~184 kbps), se decodificar
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
 | `rain.mp3` | 60,0 s | 42,0 s | 4,0 s | pasa-altos 90 Hz; agudos -1 dB a 7 kHz | -26,5 dBFS | 40 % | -34,5 dBFS |
 | `heavy-rain.mp3` | 4,0 s | 42,0 s | 4,0 s | pasa-altos 50 Hz; agudos -4 dB a 4,5 kHz; pasa-bajos 16 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
-| `storm.mp3` | 560,0 s | 48,0 s | 4,0 s | pasa-altos 25 Hz; agudos -1,5 dB a 6 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
+| `storm.mp3` | 76,0 s | 48,0 s | 4,0 s | pasa-altos 25 Hz; agudos -1,5 dB a 6 kHz | -27,0 dBFS | 34 % | -36,4 dBFS |
 | `wind.mp3` | 45,0 s | 40,0 s | 4,5 s | pasa-altos 80 Hz; agudos -6,5 dB a 4 kHz; pasa-bajos 15 kHz | -27,5 dBFS | 32 % | -37,3 dBFS |
 | `ocean.mp3` | 64,0 s | 44,0 s | 4,5 s | pasa-altos 30 Hz; agudos -1,5 dB a 6 kHz | -27,0 dBFS | 38 % | -35,4 dBFS |
 | `fireplace.mp3` | 2,0 s | 38,0 s | 4,0 s | pasa-altos 45 Hz; agudos -2,5 dB a 5 kHz; pasa-bajos 16 kHz | -30,0 dBFS | 40 % | -38,0 dBFS |

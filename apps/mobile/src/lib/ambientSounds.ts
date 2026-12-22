@@ -44,7 +44,7 @@ export const AMBIENT_SOUNDS: AmbientSoundDef[] = [
   {
     id: 'storm',
     name: 'Tormenta',
-    description: 'Lluvia persistente con truenos que retumban a lo lejos.',
+    description: 'Lluvia torrencial de noche con truenos que ruedan y retumban.',
     category: 'Clima',
     emoji: '⛈️',
     accent: '#C2ACFF',
