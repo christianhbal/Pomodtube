@@ -23,10 +23,10 @@ export function DailyStreakCard({ narrow = false }: Props) {
         : `${count} días seguidos`;
   const hint =
     count === 0
-      ? 'Estudiá 30 minutos hoy para empezar.'
+      ? 'Estudiá 25 minutos hoy para empezar.'
       : activeToday
         ? 'Hoy ya cuenta. Seguí así.'
-        : 'Estudiá 30 minutos hoy para no cortarla.';
+        : 'Estudiá 25 minutos hoy para no cortarla.';
 
   return (
     <>

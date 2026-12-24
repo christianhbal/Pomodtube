@@ -45,12 +45,12 @@ export function StreakInfoModal({ visible, onClose }: Props) {
 
           <Text style={styles.body}>
             Para activar la racha diaria tenés que estudiar{' '}
-            <Text style={styles.strong}>30 minutos</Text> en el día.
+            <Text style={styles.strong}>25 minutos</Text> en el día.
           </Text>
 
           <Text style={styles.note}>
             Solo cuenta el tiempo de foco completado; las pausas no suman. Si un
-            día no llegás a los 30 minutos, la racha se corta.
+            día no llegás a los 25 minutos, la racha se corta.
           </Text>
 
           <Pressable

@@ -150,12 +150,12 @@ function localDayKey(date: Date): string {
 }
 
 /** Minutos de foco necesarios en un día para activar la racha diaria. */
-export const STREAK_MINUTES_PER_DAY = 30;
+export const STREAK_MINUTES_PER_DAY = 25;
 export const STREAK_MIN_SECONDS = STREAK_MINUTES_PER_DAY * 60;
 
 /**
- * Racha diaria actual: días seguidos con al menos 30 minutos de foco.
- * Si hoy todavía no se llegó a los 30 minutos, la racha sigue viva cuando ayer
+ * Racha diaria actual: días seguidos con al menos 25 minutos de foco.
+ * Si hoy todavía no se llegó a los 25 minutos, la racha sigue viva cuando ayer
  * sí se cumplió; recién se corta al terminar un día completo sin ese mínimo.
  */
 export function getDailyStreak(
