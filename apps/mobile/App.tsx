@@ -7,6 +7,7 @@ import {
   AmbientMixerProvider,
   useAmbientMixer,
 } from './src/components/AmbientMixerProvider';
+import { AppBackgroundProvider } from './src/components/AppBackgroundProvider';
 import { AppBackdrop } from './src/components/AppBackdrop';
 import { AuthProvider, useAuth } from './src/components/AuthProvider';
 import { FocusScreen } from './src/components/FocusScreen';
@@ -16,6 +17,8 @@ import { ProfileScreen } from './src/components/ProfileScreen';
 import { ServerWakeOverlay } from './src/components/ServerWakeOverlay';
 import { SoundsScreen } from './src/components/SoundsScreen';
 import { StatsScreen } from './src/components/StatsScreen';
+import { StudyPlanProvider } from './src/components/StudyPlanProvider';
+import { StudyPlanScreen } from './src/components/StudyPlanScreen';
 import { usePomodoro } from './src/hooks/usePomodoro';
 
 const KEEP_AWAKE_TAG = 'pomodoro-running';
@@ -84,6 +87,7 @@ function AppShell() {
         ) : null}
         {tab === 'focus' ? <FocusScreen pomodoro={pomodoro} /> : null}
         {tab === 'stats' ? <StatsScreen /> : null}
+        {tab === 'plan' ? <StudyPlanScreen /> : null}
         {tab === 'sounds' ? <SoundsScreen /> : null}
         {tab === 'profile' ? <ProfileScreen onNavigate={setTab} /> : null}
       </AppBackdrop>
@@ -97,7 +101,11 @@ export default function App() {
       <View style={styles.root}>
         <AmbientMixerProvider>
           <AuthProvider>
-            <AppShell />
+            <AppBackgroundProvider>
+              <StudyPlanProvider>
+                <AppShell />
+              </StudyPlanProvider>
+            </AppBackgroundProvider>
           </AuthProvider>
         </AmbientMixerProvider>
         <ServerWakeOverlay />

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,7 +10,10 @@ import {
 import type { PomodoroApi } from '../hooks/usePomodoro';
 import { todayLabel } from '../lib/dailyQuote';
 import { colors, radius } from '../theme';
-import { RAIN_SCENE_COUNT, useRainSceneIndex } from './AppBackdrop';
+import { useRainSceneCount, useRainSceneIndex } from './AppBackdrop';
+import { AppBackgroundModal } from './AppBackgroundModal';
+import { useAppBackground } from './AppBackgroundProvider';
+import { BackgroundToggle } from './BackgroundToggle';
 import { useAuth } from './AuthProvider';
 import { BrandLogo } from './BrandLogo';
 import { DailyQuote } from './DailyQuote';
@@ -24,10 +28,21 @@ type Props = {
 
 export function HomeScreen({ pomodoro, onNavigate }: Props) {
   const auth = useAuth();
+  const { config, ready: backgroundReady, setMode } = useAppBackground();
   const { width, height } = useWindowDimensions();
   const narrow = width < 760;
   const wideHero = width >= 1060;
   const sceneIndex = useRainSceneIndex();
+  const sceneCount = useRainSceneCount();
+  const [backgroundModalOpen, setBackgroundModalOpen] = useState(false);
+
+  const customBackground =
+    config.mode === 'custom' && config.images.length > 0;
+  const backgroundLabel = customBackground
+    ? `Fondo propio · ${config.images.length} ${
+        config.images.length === 1 ? 'foto' : 'fotos'
+      }`
+    : 'Lluvia · café y estudio';
 
   const name =
     auth.user?.displayName?.trim() ||
@@ -38,6 +53,17 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
     auth.status === 'anonymous'
       ? 'Iniciá sesión para acceder a YouTube'
       : 'Abrir Complete Focus + YouTube';
+
+  const handleDefaultBackground = () => {
+    if (config.mode !== 'default') void setMode('default');
+  };
+
+  const handleCustomBackground = () => {
+    if (config.images.length > 0 && config.mode !== 'custom') {
+      void setMode('custom');
+    }
+    setBackgroundModalOpen(true);
+  };
 
   return (
     <View style={styles.screen}>
@@ -111,19 +137,32 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
 
           <View style={[styles.rainMeta, narrow && styles.rainMetaNarrow]}>
             {!narrow ? (
-              <Text style={styles.rainMetaText}>Lluvia · café y estudio</Text>
+              <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
             ) : null}
-            <View style={styles.dots}>
-              {Array.from({ length: RAIN_SCENE_COUNT }, (_, dot) => (
-                <View
-                  key={dot}
-                  style={[styles.dot, dot === sceneIndex && styles.dotActive]}
-                />
-              ))}
+            <View style={styles.rainMetaRow}>
+              <View style={styles.dots}>
+                {Array.from({ length: sceneCount }, (_, dot) => (
+                  <View
+                    key={dot}
+                    style={[styles.dot, dot === sceneIndex && styles.dotActive]}
+                  />
+                ))}
+              </View>
+              <BackgroundToggle
+                mode={config.mode}
+                disabled={!backgroundReady}
+                onDefault={handleDefaultBackground}
+                onCustom={handleCustomBackground}
+              />
             </View>
           </View>
         </View>
       </ScrollView>
+
+      <AppBackgroundModal
+        visible={backgroundModalOpen}
+        onClose={() => setBackgroundModalOpen(false)}
+      />
     </View>
   );
 }
@@ -285,8 +324,14 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,
   },
+  rainMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
   dots: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 6,
   },
   dot: {

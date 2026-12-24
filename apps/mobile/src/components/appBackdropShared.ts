@@ -8,12 +8,19 @@ export const RAIN_IMAGES: readonly number[] = [
 
 export const RAIN_SCENE_COUNT = RAIN_IMAGES.length;
 
-/** Cada cuánto cambia la escena de lluvia. */
-export const RAIN_ROTATE_MS = 9000;
+/** Cada cuánto cambia la escena de fondo (lluvia o fotos propias). */
+export const RAIN_ROTATE_MS = 60_000;
 
 export const RainSceneContext = createContext(0);
 
-/** Escena actual de lluvia, compartida con Home para los indicadores. */
+export const RainSceneCountContext = createContext(RAIN_SCENE_COUNT);
+
+/** Escena actual del fondo, compartida con Home para los indicadores. */
 export function useRainSceneIndex(): number {
   return useContext(RainSceneContext);
+}
+
+/** Cantidad de imágenes que está rotando el fondo actual. */
+export function useRainSceneCount(): number {
+  return useContext(RainSceneCountContext);
 }

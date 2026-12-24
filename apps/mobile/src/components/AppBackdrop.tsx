@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react';
@@ -10,15 +11,21 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type ImageSourcePropType,
 } from 'react-native';
 import {
   RAIN_IMAGES,
   RAIN_ROTATE_MS,
-  RAIN_SCENE_COUNT,
   RainSceneContext,
+  RainSceneCountContext,
 } from './appBackdropShared';
+import { useAppBackground } from './AppBackgroundProvider';
 
-export { RAIN_SCENE_COUNT, useRainSceneIndex } from './appBackdropShared';
+export {
+  RAIN_SCENE_COUNT,
+  useRainSceneCount,
+  useRainSceneIndex,
+} from './appBackdropShared';
 
 const FADE_OUT_MS = 850;
 const FADE_IN_MS = 1100;
@@ -30,16 +37,37 @@ type Props = {
 };
 
 /**
- * Fondo vivo de la app en nativo: las escenas de lluvia se cruzan y panean
- * lento con el driver nativo (transform/opacity), sin trabajo de JS por frame.
+ * Fondo vivo de la app en nativo: las fotos de lluvia se cruzan y panean lento
+ * con el driver nativo (transform/opacity); las fotos propias se muestran
+ * enteras, sin zoom, sobre un relleno desenfocado.
  */
 export function AppBackdrop({ children, overlay }: Props) {
-  const [index, setIndex] = useState(0);
+  const { config } = useAppBackground();
+  const sources = useMemo<readonly ImageSourcePropType[]>(
+    () =>
+      config.mode === 'custom' && config.images.length > 0
+        ? config.images.map((uri) => ({ uri }))
+        : RAIN_IMAGES,
+    [config.images, config.mode],
+  );
+  const count = sources.length;
+  const isCustom = config.mode === 'custom' && config.images.length > 0;
+  const [rotation, setRotation] = useState(() => ({ sources, index: 0 }));
+  const activeIndex =
+    rotation.sources === sources && count > 0 ? rotation.index % count : 0;
   const [fade] = useState(() => new Animated.Value(1));
   const [pan] = useState(() => new Animated.Value(0));
   const { width, height } = useWindowDimensions();
 
+  // Si cambian las fotos (modo o archivos), volver a la primera sin parpadeo.
   useEffect(() => {
+    fade.stopAnimation();
+    fade.setValue(1);
+  }, [fade, sources]);
+
+  useEffect(() => {
+    if (isCustom) return;
+
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pan, {
@@ -59,16 +87,23 @@ export function AppBackdrop({ children, overlay }: Props) {
 
     loop.start();
     return () => loop.stop();
-  }, [pan]);
+  }, [isCustom, pan]);
 
   useEffect(() => {
+    if (count <= 1) return;
+
     const id = setInterval(() => {
       Animated.timing(fade, {
         toValue: 0,
         duration: FADE_OUT_MS,
         useNativeDriver: true,
-      }).start(() => {
-        setIndex((current) => (current + 1) % RAIN_SCENE_COUNT);
+      }).start(({ finished }) => {
+        if (!finished) return;
+        setRotation((current) =>
+          current.sources === sources
+            ? { sources, index: (current.index + 1) % count }
+            : { sources, index: 1 % count },
+        );
         Animated.timing(fade, {
           toValue: 1,
           duration: FADE_IN_MS,
@@ -78,7 +113,7 @@ export function AppBackdrop({ children, overlay }: Props) {
     }, RAIN_ROTATE_MS);
 
     return () => clearInterval(id);
-  }, [fade]);
+  }, [count, fade, sources]);
 
   const driftX = pan.interpolate({
     inputRange: [0, 1],
@@ -96,31 +131,51 @@ export function AppBackdrop({ children, overlay }: Props) {
   return (
     <View style={styles.root}>
       <Animated.View style={[styles.background, { opacity: fade }]}>
-        <Animated.View
-          style={[
-            styles.pan,
-            {
-              transform: [
-                { translateX: driftX },
-                { translateY: driftY },
-                { scale: zoom },
-              ],
-            },
-          ]}
-        >
-          <Image
-            source={RAIN_IMAGES[index]}
-            style={styles.image}
-            resizeMode="cover"
-          />
-        </Animated.View>
+        {isCustom ? (
+          // Las fotos propias se muestran enteras (contain) sobre una copia
+          // desenfocada de relleno, sin zoom ni paneo que recorte la foto.
+          <>
+            <Image
+              source={sources[activeIndex]}
+              blurRadius={20}
+              style={styles.blurredFill}
+              resizeMode="cover"
+            />
+            <Image
+              source={sources[activeIndex]}
+              style={styles.image}
+              resizeMode="contain"
+            />
+          </>
+        ) : (
+          <Animated.View
+            style={[
+              styles.pan,
+              {
+                transform: [
+                  { translateX: driftX },
+                  { translateY: driftY },
+                  { scale: zoom },
+                ],
+              },
+            ]}
+          >
+            <Image
+              source={sources[activeIndex]}
+              style={styles.image}
+              resizeMode="cover"
+            />
+          </Animated.View>
+        )}
       </Animated.View>
 
       <View style={styles.shade} pointerEvents="none" />
 
-      <RainSceneContext.Provider value={index}>
-        <View style={styles.content}>{children}</View>
-        {overlay}
+      <RainSceneContext.Provider value={activeIndex}>
+        <RainSceneCountContext.Provider value={count}>
+          <View style={styles.content}>{children}</View>
+          {overlay}
+        </RainSceneCountContext.Provider>
       </RainSceneContext.Provider>
     </View>
   );
@@ -141,6 +196,10 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+  },
+  blurredFill: {
+    ...StyleSheet.absoluteFill,
+    transform: [{ scale: 1.16 }],
   },
   shade: {
     ...StyleSheet.absoluteFill,

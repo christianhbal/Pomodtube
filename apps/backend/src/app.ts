@@ -5,11 +5,12 @@ import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { corsOrigins, env } from './env.js';
 import { accountRoutes } from './account.js';
 import { authRoutes } from './auth.js';
-import { focusBackgroundRoutes } from './backgrounds.js';
+import { appBackgroundRoutes, focusBackgroundRoutes } from './backgrounds.js';
 import { configRoutes } from './config.js';
 import { goalRoutes } from './goals.js';
 import { healthRoutes } from './health.js';
 import { sessionRoutes } from './sessions.js';
+import { studyPlanRoutes } from './studyPlan.js';
 import { youtubeRoutes } from './youtube.js';
 
 const BODY_LIMIT_BYTES = 16 * 1024;
@@ -100,6 +101,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(sessionRoutes, { prefix: '/v1' });
   await app.register(goalRoutes, { prefix: '/v1' });
   await app.register(focusBackgroundRoutes, { prefix: '/v1' });
+  await app.register(appBackgroundRoutes, { prefix: '/v1' });
+  await app.register(studyPlanRoutes, { prefix: '/v1' });
   await app.register(youtubeRoutes, { prefix: '/v1' });
 
   return app;
