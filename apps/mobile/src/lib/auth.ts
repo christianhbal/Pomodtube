@@ -225,8 +225,13 @@ export function loginWithPassword(
 export function registerWithPassword(
   email: string,
   password: string,
+  displayName?: string,
 ): Promise<AuthSession> {
-  return authRequest('/v1/auth/register', { email, password });
+  return authRequest('/v1/auth/register', {
+    email,
+    password,
+    displayName: displayName?.trim(),
+  });
 }
 
 export async function refreshStoredSession(): Promise<AuthSession | null> {
@@ -418,7 +423,7 @@ export function authErrorMessage(error: unknown): string {
     case 'email_taken':
       return 'Ese email ya está registrado.';
     case 'validation_error':
-      return 'Revisá los datos: la contraseña necesita 8 caracteres o más.';
+      return 'Revisá los datos: el nombre y la contraseña (8 caracteres o más) no son válidos.';
     case 'register_failed':
       return 'No se pudo crear la cuenta. Probá de nuevo.';
     case 'update_failed':

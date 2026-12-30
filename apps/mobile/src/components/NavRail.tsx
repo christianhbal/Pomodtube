@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { colors } from '../theme';
 
-export type TabKey = 'main' | 'focus' | 'stats' | 'sounds' | 'profile';
+export type TabKey = 'main' | 'focus' | 'stats' | 'plan' | 'sounds' | 'profile';
 
 /** Espacio libre a la izquierda para que el contenido no quede bajo la píldora. */
 export const NAV_GUTTER = {
@@ -18,6 +18,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'main', label: 'Home' },
   { key: 'focus', label: 'Complete Focus + YouTube' },
   { key: 'stats', label: 'Estadísticas' },
+  { key: 'plan', label: 'Plan de estudios (Experimental)' },
   { key: 'sounds', label: 'Sonidos' },
   { key: 'profile', label: 'Perfil' },
 ];
@@ -65,23 +66,35 @@ function NavGlyph({ tab, color }: { tab: TabKey; color: string }) {
     );
   }
 
+  if (tab === 'plan') {
+    return (
+      <View style={styles.glyph}>
+        <View style={styles.capTopClip}>
+          <View style={[styles.capTop, { borderColor: color }]} />
+        </View>
+        <View style={[styles.capBase, { borderColor: color }]} />
+        <View style={styles.capTassel} />
+        <View style={[styles.capTasselEnd, { backgroundColor: color }]} />
+      </View>
+    );
+  }
+
   if (tab === 'sounds') {
     return (
       <View style={styles.glyph}>
-        <View style={[styles.speakerBox, { backgroundColor: color }]} />
-        <View style={[styles.speakerCone, { borderRightColor: color }]} />
+        <View style={[styles.headphoneBand, { borderColor: color }]} />
         <View
           style={[
-            styles.soundWave,
-            styles.soundWaveInner,
-            { borderTopColor: color, borderRightColor: color },
+            styles.headphoneCup,
+            styles.headphoneCupLeft,
+            { backgroundColor: color },
           ]}
         />
         <View
           style={[
-            styles.soundWave,
-            styles.soundWaveOuter,
-            { borderTopColor: color, borderRightColor: color },
+            styles.headphoneCup,
+            styles.headphoneCupRight,
+            { backgroundColor: color },
           ]}
         />
       </View>
@@ -131,6 +144,8 @@ export function NavRail({ active, onChange, authenticated }: Props) {
                   tab={tab.key}
                   color={selected ? '#FFFFFF' : 'rgba(227,238,249,0.82)'}
                 />
+
+                {tab.key === 'plan' ? <View style={styles.experimentalDot} /> : null}
 
                 {tab.key === 'profile' && authenticated ? (
                   <View style={styles.authDot} />
@@ -277,49 +292,73 @@ const styles = StyleSheet.create({
     borderRadius: 1,
     marginTop: -0.6,
   },
-  speakerBox: {
+  capTopClip: {
     position: 'absolute',
-    left: 1.4,
-    top: 7.1,
-    width: 4,
-    height: 5.8,
-    borderRadius: 1.3,
+    top: 0,
+    left: 0,
+    width: 20,
+    height: 11,
+    overflow: 'hidden',
   },
-  speakerCone: {
+  capTop: {
     position: 'absolute',
-    left: 4,
-    top: 3.6,
-    width: 0,
-    height: 0,
-    borderTopWidth: 5.8,
-    borderBottomWidth: 5.8,
-    borderRightWidth: 7.2,
-    borderTopColor: 'transparent',
-    borderBottomColor: 'transparent',
-  },
-  soundWave: {
-    position: 'absolute',
-    borderTopColor: 'transparent',
-    borderRightColor: 'transparent',
+    top: 2.5,
+    left: 4.5,
+    width: 11,
+    height: 11,
+    borderWidth: 1.6,
     transform: [{ rotate: '45deg' }],
   },
-  soundWaveInner: {
-    left: 9.7,
-    top: 7.3,
-    width: 4.2,
-    height: 4.2,
-    borderTopWidth: 1.7,
-    borderRightWidth: 1.7,
-    borderTopRightRadius: 2.4,
+  capBase: {
+    position: 'absolute',
+    top: 11.2,
+    left: 3.3,
+    width: 13.4,
+    height: 5.6,
+    borderWidth: 1.6,
+    borderTopWidth: 0,
+    borderBottomLeftRadius: 2,
+    borderBottomRightRadius: 2,
   },
-  soundWaveOuter: {
-    left: 9,
-    top: 6,
-    width: 6.8,
-    height: 6.8,
-    borderTopWidth: 1.7,
-    borderRightWidth: 1.7,
-    borderTopRightRadius: 3.6,
+  capTassel: {
+    position: 'absolute',
+    top: 7.5,
+    right: 2.2,
+    width: 1.3,
+    height: 8,
+    backgroundColor: 'rgba(244, 201, 93, 0.85)',
+  },
+  capTasselEnd: {
+    position: 'absolute',
+    top: 14.5,
+    right: 1.2,
+    width: 3.2,
+    height: 3.2,
+    borderRadius: 1.6,
+  },
+  headphoneBand: {
+    position: 'absolute',
+    left: 2.6,
+    top: 2.6,
+    width: 14.8,
+    height: 11,
+    borderWidth: 1.8,
+    borderBottomWidth: 0,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headphoneCup: {
+    position: 'absolute',
+    top: 9.4,
+    width: 3.8,
+    height: 8,
+    borderRadius: 2,
+  },
+  headphoneCupLeft: {
+    left: 0.8,
+  },
+  headphoneCupRight: {
+    right: 0.8,
   },
   bars: {
     height: 16,
@@ -346,6 +385,17 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     marginTop: 2,
+  },
+  experimentalDot: {
+    position: 'absolute',
+    top: 3,
+    right: 3,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#F4C95D',
+    borderWidth: 1,
+    borderColor: 'rgba(6, 11, 18, 0.9)',
   },
   authDot: {
     position: 'absolute',

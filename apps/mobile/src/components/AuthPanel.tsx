@@ -17,6 +17,7 @@ type Mode = 'login' | 'register';
 export function AuthPanel() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<Mode>('login');
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,9 +28,10 @@ export function AuthPanel() {
   const submit = async () => {
     if (loading) return;
 
+    const cleanName = displayName.trim();
     const cleanEmail = email.trim();
 
-    if (!cleanEmail || !password) {
+    if (!cleanEmail || !password || (isRegister && !cleanName)) {
       setError('Completá todos los campos.');
       return;
     }
@@ -39,7 +41,7 @@ export function AuthPanel() {
 
     try {
       if (isRegister) {
-        await register(cleanEmail, password);
+        await register(cleanEmail, password, cleanName);
       } else {
         await login(cleanEmail, password);
       }
@@ -93,6 +95,27 @@ export function AuthPanel() {
             </Text>
           </Pressable>
         </View>
+
+        {isRegister ? (
+          <TextInput
+            value={displayName}
+            onChangeText={(value) => {
+              setDisplayName(value);
+              if (error) setError(null);
+            }}
+            placeholder="Tu nombre"
+            placeholderTextColor={glass.faint}
+            selectionColor={glass.accent}
+            style={styles.input}
+            maxLength={60}
+            autoCapitalize="words"
+            autoCorrect={false}
+            textContentType="name"
+            autoComplete="name"
+            returnKeyType="next"
+            editable={!loading}
+          />
+        ) : null}
 
         <TextInput
           value={email}

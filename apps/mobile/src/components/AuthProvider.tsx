@@ -39,7 +39,7 @@ type AuthContextValue = {
   status: AuthStatus;
   user: AuthUser | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string, displayName?: string) => Promise<void>;
   logout: () => Promise<void>;
   syncSession: (session: StudySession) => Promise<void>;
   updateAccount: (changes: AccountChanges) => Promise<Account>;
@@ -147,8 +147,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (email: string, password: string) => {
-      await applySession(await registerWithPassword(email, password));
+    async (email: string, password: string, displayName?: string) => {
+      await applySession(
+        await registerWithPassword(email, password, displayName),
+      );
     },
     [applySession],
   );

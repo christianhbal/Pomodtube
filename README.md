@@ -11,7 +11,9 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │   ├── vercel.json   # Build web + headers de seguridad
 │   │   └── src/
 │   │       ├── components/
-│   │       │   ├── AppBackdrop.tsx        # Fondo de lluvia persistente y tema vidrio oscuro
+│   │       │   ├── AppBackdrop.tsx        # Fondo vivo (lluvia o fotos propias) y tema vidrio oscuro
+│   │       │   ├── AppBackdropProvider.tsx # Fondo por usuario (default / hasta 3 fotos)
+│   │       │   ├── AppBackgroundModal.tsx # Panel para elegir/subir fotos de fondo
 │   │       │   ├── NavRail.tsx           # Menú lateral flotante (Home, Focus + YouTube, Stats, Perfil)
 │   │       │   ├── BrandLogo.tsx         # Logo principal + nombre Pomodtube
 │   │       │   ├── HomeScreen.tsx        # Home con logo, timer, racha y frase
@@ -41,7 +43,10 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │       │   ├── dailyQuote.ts         # Frases precargadas que rotan por fecha
 │   │       │   ├── youtube.ts            # Parseo y validación de URLs
 │   │       │   ├── youtubeSuggestions.ts # Backend + historial / lista curada
-│   │       │   ├── focusBackground.ts    # Fondo sincronizado por cuenta
+│   │       │   ├── appBackdropShared.ts   # Rotación cada 1 minuto + fotos por defecto
+│   │       │   ├── appBackground.ts       # API del fondo de la app
+│   │       │   ├── pickBackgroundImage.ts # Galería + compresión en nativo (.web.ts en web)
+│   │       │   ├── focusBackground.ts    # Fondo del timer sincronizado por cuenta
 │   │       │   └── sessionHistory.ts     # Historial local/caché + estadísticas
 │   │       └── theme.ts
 │   │   └── assets/rain/                  # 3 fotos de ambientes lluviosos (café y estudio) para toda la app
@@ -50,7 +55,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │       │   ├── account.ts   # GET/PATCH/DELETE /v1/account
 │       │   ├── app.ts       # Plugins, CORS, errores
 │       │   ├── auth.ts      # Registro/login, JWT y middleware
-│       │   ├── backgrounds.ts # Fondo de foco por usuario
+│       │   ├── backgrounds.ts # Fondo de la app + fondo de foco por usuario
 │       │   ├── config.ts    # GET /v1/config
 │       │   ├── env.ts       # Validación de configuración (Zod)
 │       │   ├── health.ts    # GET /health
@@ -67,7 +72,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │       └── .env.example
 ├── brand/               # Logo principal (SVG/PNG) e icono a sangre (SVG/PNG)
 ├── logo.jpg             # Logo principal completo sobre fondo claro
-├── supabase-migration.sql # SQL para Supabase (fondos, goals, caché YouTube)
+├── supabase-migration.sql # SQL para Supabase (perfiles, fondos, goals, caché YouTube)
 ├── package.json         # Workspaces npm
 └── .gitignore
 ```
@@ -92,6 +97,25 @@ npm run mobile:ios      # iOS
 npm run mobile:web      # Web (usa iframe)
 ```
 
+### Probarlo en el celular
+
+Esto **no es solo una web responsive**: `apps/mobile` es una app **Expo
+(React Native)**, así que corre nativa en Android e iOS y también tiene build
+web.
+
+- **Con Expo Go** (para probar sin compilar): instalá Expo Go en el teléfono,
+  arrancá `npm run mobile` en la PC y escaneá el QR (misma red Wi-Fi; si no
+  conecta, `npm run mobile -- --tunnel`). Los módulos de galería
+  (`expo-image-picker` / `expo-image-manipulator`) vienen incluidos en Expo Go.
+- **API**: en `apps/mobile/.env` poné la URL pública del backend (Render/Fly/
+  Railway) o la IP de tu PC en la red (`http://192.168.x.x:3001`, con el
+  backend en `HOST=0.0.0.0`). `127.0.0.1` en el celular apunta al celular, no a
+  la PC.
+- **App instalable / tiendas**: compilá con EAS
+  (`npx eas-cli@latest build --platform android --profile preview` genera un
+  APK; `--platform ios` para iOS). `app.json` ya declara el permiso de fotos
+  para la personalización del fondo.
+
 ## Conectar la app con el backend
 
 En `apps/mobile/.env`:
@@ -109,31 +133,41 @@ al teléfono, no a la PC.
 El timer funciona sin cuenta. **YouTube, las estadísticas y el perfil requieren
 iniciar sesión**; si no hay sesión, esas pestañas muestran el panel de acceso.
 El registro está abierto: cualquier persona puede crear una cuenta desde la app
-(el backend aplica un límite de 5 registros por minuto por IP).
+con nombre, email y contraseña (el backend aplica un límite de 5 registros por
+minuto por IP).
 
 El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
-que se camufla con el fondo. Tiene cuatro pestañas con iconos:
+que se camufla con el fondo. Tiene seis pestañas con iconos:
 
 - **Home** (casa): portada con logo grande, tres fotos de ambientes lluviosos
-  (ventanas de café y estudio) que rotan solas, **frase del día** arriba a la
-  derecha, **racha diaria**
+  (ventanas de café y estudio) que rotan cada **1 minuto** — o hasta 3 fotos
+  propias, si las personalizaste —, **frase del día** arriba a la derecha,
+  **racha diaria**
   abajo a la izquierda y un **Pomodoro / Focus funcional centrado** más grande
-  que comparte el motor del timer con Complete Focus. Desde ahí también se abre
-  Complete Focus + YouTube (si no hay sesión, el botón pide iniciar sesión para
-  acceder a YouTube) o Estadísticas.
+  que comparte el motor del timer con Complete Focus. El selector de dos
+  posiciones a la derecha alterna entre **lluvia por defecto** (izquierda) y
+  **elegir fotos propias** (derecha, abre el panel para subir/cambiar fotos).
+  Desde ahí también se abre Complete Focus + YouTube (si no hay sesión, el
+  botón pide iniciar sesión para acceder a YouTube) o Estadísticas.
 - **Complete Focus + YouTube** (pantalla con play y reloj): el layout de
   trabajo completo con video, sugerencias, estadísticas, objetivos y timer. El
   timer sigue corriendo al cambiar de pestaña.
 - **Estadísticas**: la vista completa de promedios y minutos de foco.
+- **Plan de estudios (Experimental)**: subí el PDF de tu carrera y se arma el
+  plan por **años y cuatrimestres**, enlazado a tu perfil. Tocá una materia
+  una vez para que pase a **amarillo** (en curso) y dos veces para **verde**
+  (finalizada); un tercer toque vuelve a pendiente. También permite agregar o
+  quitar materias a mano y reemplazar el PDF.
+- **Sonidos** (auricular): mezcla de ambiente.
 - **Perfil**: datos de la cuenta y eliminación.
 
-Todas las pestañas comparten el mismo fondo de lluvia (`AppBackdrop.tsx`), que
-sigue rotando aunque cambies de pestaña, y el mismo estilo de paneles de vidrio
-oscuro (`theme.ts` → `glass`). Las fuentes y licencias de las fotos están en
-`apps/mobile/assets/rain/CREDITS.md`. Así pasar de Home a Complete Focus, Estadísticas
-o Perfil se siente como la misma app. En vertical, Complete Focus se recorre
-como una página para que video, estadísticas, objetivos y timer tengan altura
-usable en el celular.
+Todas las pestañas comparten el mismo fondo (`AppBackdrop.tsx`), que sigue
+rotando cada minuto aunque cambies de pestaña, y el mismo estilo de paneles de
+vidrio oscuro (`theme.ts` → `glass`). Las fuentes y licencias de las fotos por
+defecto están en `apps/mobile/assets/rain/CREDITS.md`. Así pasar de Home a
+Complete Focus, Estadísticas o Perfil se siente como la misma app. En vertical,
+Complete Focus se recorre como una página para que video, estadísticas,
+objetivos y timer tengan altura usable en el celular.
 
 La **frase del día** se elige de una lista precargada (`dailyQuote.ts`) según
 la fecha local: no consulta Google ni usa API key, cuota o red. La **racha
@@ -157,7 +191,9 @@ grabaciones están en `apps/mobile/assets/sounds/CREDITS.md`.
 
 En **Perfil** se pueden cambiar los valores editables de la cuenta:
 
-- Nombre para mostrar (se guarda en `user_metadata.displayName`).
+- Nombre para mostrar (se guarda en `public.profiles.display_name` y se
+  sincroniza con `user_metadata.displayName`; aplica tanto a cuentas nuevas como
+  a usuarios ya registrados).
 - Email de acceso (se actualiza confirmado; el próximo login usa el nuevo).
 - Contraseña nueva (mínimo 8 caracteres).
 
@@ -215,6 +251,53 @@ Las sugerencias salen del **video actual y del historial de la cuenta**:
 6. Corré `supabase-migration.sql` en el SQL Editor de Supabase (crea el
    historial `youtube_history`, la caché de canales `youtube_related_cache` y lo
    necesario para fondos y objetivos).
+
+## Fondo de la app
+
+El fondo de **toda la app** rota cada **1 minuto**:
+
+- **Por defecto**: las 3 fotos de lluvia incluidas (`assets/rain/`).
+- **Personalizado**: hasta **3 fotos propias** que subís desde el botón
+  **Personalizar fondo** de Home (galería en celular, selector de archivos en
+  web). Se muestran **enteras, sin zoom ni recorte**, sobre un relleno
+  desenfocado de la misma foto para que no queden bordes negros. Podés cambiar
+  o quitar cada foto y volver a "Por defecto" cuando quieras, conservando tus
+  fotos guardadas.
+
+Las fotos se achican y comprimen en el cliente antes de subir. Con sesión se
+guardan en Supabase por usuario (`app_backgrounds`) y se cachean en el
+dispositivo para que aparezcan al instante y sigan visibles sin conexión; sin
+sesión quedan solo en el dispositivo, y al iniciar sesión por primera vez se
+reclaman a la cuenta. Requiere correr `supabase-migration.sql` una vez.
+
+## Plan de estudios (experimental)
+
+La solapa **Plan de estudios** (ícono de gorra con punto ámbar, entre
+Estadísticas y Sonidos) analiza un PDF del plan de estudios y organiza las
+materias por **años y cuatrimestres**. Todo queda enlazado a tu cuenta
+(`study_plans` en Supabase, con caché local por usuario).
+
+- **1 toque** sobre una materia → amarillo (*en curso*).
+- **2 toques** → verde (*finalizada*).
+- **3 toques** → vuelve a pendiente.
+- Podés agregar/quitar materias y subir otro PDF; los estados se conservan
+  cuando el nombre de la materia coincide.
+
+El backend extrae el texto del PDF **con coordenadas** (FlateDecode +
+operadores `Tj`/`TJ`, sin dependencias nativas) y lo analiza:
+
+- **Tablas con columna «MATERIAS»** (como el plan de la UCA): toma únicamente
+  esa columna por posición X e ignora código, horas (HS), tipos (T/P) y
+  correlatividades. Las líneas de la grilla y las etiquetas de año /
+  cuatrimestre (incluso rotadas en la columna izquierda) definen los bloques.
+- Si no hay tabla, con `AI_API_KEY`, `AI_BASE_URL` y `AI_MODEL` en
+  `apps/backend/.env` usa un modelo compatible con la API de OpenAI (también
+  instruido a tomar solo la columna de materias); sin clave, usa el analizador
+  estructural local.
+- Los PDFs escaneados (solo imágenes) no tienen texto extraíble: en ese caso
+  el plan queda vacío para completarlo a mano.
+
+Requiere correr `supabase-migration.sql` para crear `study_plans`.
 
 ## Fondo de foco
 
@@ -293,7 +376,8 @@ para crear usuarios.
    ```
 
    Después corré también `supabase-migration.sql` (raíz del repo): crea/ajusta
-   `focus_backgrounds`, agrega `done` a `goals` y crea la caché de YouTube.
+   `profiles`, `focus_backgrounds`, `app_backgrounds`, agrega `done` a `goals` y
+   crea las cachés de YouTube.
 
 5. En **Authentication → Providers → Email**, desactivá
    **"Allow new users to sign up"**. El registro de la app crea usuarios
@@ -316,7 +400,7 @@ En Render/Fly/Railway usá `HOST=0.0.0.0` y agregá la URL de la web a
 |---|---|---|---|
 | `GET` | `/health` | No | Estado del servicio |
 | `GET` | `/v1/config` | No | Duraciones por defecto |
-| `POST` | `/v1/auth/register` | No (rate limit 5/min) | Crea usuario y devuelve JWT (registro abierto) |
+| `POST` | `/v1/auth/register` | No (rate limit 5/min) | Crea usuario con nombre, email y contraseña; devuelve JWT |
 | `POST` | `/v1/auth/login` | No | Devuelve JWT + refresh token |
 | `POST` | `/v1/auth/refresh` | No | Renueva el JWT |
 | `GET` | `/v1/auth/me` | JWT | Usuario actual |
@@ -332,6 +416,12 @@ En Render/Fly/Railway usá `HOST=0.0.0.0` y agregá la URL de la web a
 | `GET` | `/v1/focus-background` | JWT | Fondo de foco guardado |
 | `POST` | `/v1/focus-background` | JWT | Guarda el fondo de foco |
 | `DELETE` | `/v1/focus-background` | JWT | Quita el fondo de foco |
+| `GET` | `/v1/app-background` | JWT | Fondo de la app (`mode` + hasta 3 `images`) |
+| `POST` | `/v1/app-background` | JWT | Guarda el fondo de la app (default o custom) |
+| `GET` | `/v1/study-plan` | JWT | Plan de estudios guardado en el perfil |
+| `POST` | `/v1/study-plan/parse` | JWT | Analiza un PDF y guarda el plan estructurado |
+| `PUT` | `/v1/study-plan` | JWT | Guarda cambios de estado/materias del plan |
+| `DELETE` | `/v1/study-plan` | JWT | Borra el plan del perfil |
 | `GET` | `/v1/youtube/related/:videoId` | JWT | Sugerencias del canal (cacheadas) |
 
 ```bash
@@ -427,7 +517,7 @@ No necesitan credenciales extra para entrar; crean su cuenta desde la app.
 | Acceso a datos de otro usuario | RLS en Postgres + JWT validado en el backend |
 | Escalada con `service_role` | Solo backend; nunca en la app |
 | Eliminación de cuenta | Requiere JWT propio + confirmación explícita en la UI; borra en cascada |
-| Payloads gigantes | `bodyLimit` de 16 KB |
+| Payloads gigantes | `bodyLimit` base de 16 KB; las rutas de fondos tienen límite propio (1,5 MB / 3,2 MB) y validan data URLs de imagen |
 | Conexiones colgadas | `connectionTimeout` y `requestTimeout` |
 
 ### Qué NO está resuelto todavía
@@ -449,8 +539,8 @@ No necesitan credenciales extra para entrar; crean su cuenta desde la app.
   (`apps/backend/.env`).
 - Tokens de usuario: `expo-secure-store` en nativo; en web, `localStorage`.
   Nunca en `AsyncStorage`.
-- `AsyncStorage` solo guarda preferencias no sensibles (el ID del video, el
-  fondo de foco cacheado) y el historial de estudio local/caché.
+- `AsyncStorage` solo guarda preferencias no sensibles (el ID del video, los
+  fondos cacheados) y el historial de estudio local/caché.
 
 ### Nota legal
 

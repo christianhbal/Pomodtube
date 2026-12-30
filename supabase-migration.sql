@@ -70,3 +70,74 @@ create table if not exists public.youtube_related_cache (
 alter table public.youtube_related_cache enable row level security;
 revoke all on public.youtube_related_cache from anon, authenticated;
 grant select, insert, update, delete on public.youtube_related_cache to service_role;
+
+-- 5) Fondo de la app por usuario: default o hasta 3 fotos propias que rotan.
+create table if not exists public.app_backgrounds (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  mode text not null default 'default' check (mode in ('default', 'custom')),
+  images jsonb not null default '[]'::jsonb
+    check (jsonb_typeof(images) = 'array' and jsonb_array_length(images) <= 3),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.app_backgrounds enable row level security;
+
+grant select, insert, update, delete on public.app_backgrounds to authenticated;
+grant all on public.app_backgrounds to service_role;
+
+drop policy if exists "app_backgrounds_own" on public.app_backgrounds;
+create policy "app_backgrounds_own"
+  on public.app_backgrounds for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- 6) Plan de estudios experimental (PDF analizado + progreso por materia).
+create table if not exists public.study_plans (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  title text not null default 'Plan de estudios',
+  source_name text,
+  plan jsonb not null default '{"title":"Plan de estudios","years":[]}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.study_plans enable row level security;
+
+grant select, insert, update, delete on public.study_plans to authenticated;
+grant all on public.study_plans to service_role;
+
+drop policy if exists "study_plans_own" on public.study_plans;
+create policy "study_plans_own"
+  on public.study_plans for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- 7) Nombre visible por usuario (sincronizado desde registro y perfil).
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '' check (char_length(display_name) <= 60),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+grant select, insert, update, delete on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+
+drop policy if exists "profiles_own" on public.profiles;
+create policy "profiles_own"
+  on public.profiles for all
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- Backfill del nombre para usuarios ya registrados que lo tenían en Auth.
+insert into public.profiles (id, display_name)
+select u.id, coalesce(u.raw_user_meta_data->>'displayName', '')
+from auth.users u
+on conflict (id) do nothing;
+
+update public.profiles p
+set display_name = u.raw_user_meta_data->>'displayName', updated_at = now()
+from auth.users u
+where p.id = u.id
+  and p.display_name = ''
+  and coalesce(u.raw_user_meta_data->>'displayName', '') <> '';
