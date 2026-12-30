@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { PHASES, type PomodoroApi } from '../hooks/usePomodoro';
+import type { PomodoroApi } from '../hooks/usePomodoro';
 import { colors, radius } from '../theme';
 
 function formatClock(totalSeconds: number): string {
@@ -132,9 +132,7 @@ export function HomeTimerCard({ pomodoro, wide }: Props) {
                 ]}
               />
             </View>
-            <Text style={styles.sub}>
-              {PHASES[phase].label} · Ciclo {cycle} de {cycleSize}
-            </Text>
+            <Text style={styles.sub}>Ciclo {cycle} de {cycleSize}</Text>
           </>
         )}
       </View>
