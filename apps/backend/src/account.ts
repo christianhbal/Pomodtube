@@ -2,8 +2,8 @@ import type { User } from '@supabase/supabase-js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireUser } from './auth.js';
+import { getDisplayName, saveDisplayName } from './profiles.js';
 import { supabaseAdmin } from './supabase.js';
-import { updateUserMetadata } from './userMetadata.js';
 import { safeOptionalText } from './validation.js';
 
 const PatchAccountSchema = z
@@ -20,16 +20,11 @@ const PatchAccountSchema = z
     { message: 'no_changes' },
   );
 
-function displayNameOf(user: User): string {
-  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
-  return typeof metadata.displayName === 'string' ? metadata.displayName : '';
-}
-
-function accountOf(user: User) {
+async function accountOf(user: User) {
   return {
     id: user.id,
     email: user.email,
-    displayName: displayNameOf(user),
+    displayName: await getDisplayName(user.id),
   };
 }
 
@@ -49,7 +44,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(404).send({ error: 'account_not_found' });
       }
 
-      return { user: accountOf(data.user) };
+      return { user: await accountOf(data.user) };
     },
   );
 
@@ -102,10 +97,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
 
       if (changes.displayName !== undefined) {
         try {
-          await updateUserMetadata(request.user.id, (metadata) => ({
-            ...metadata,
-            displayName: changes.displayName,
-          }));
+          await saveDisplayName(request.user.id, changes.displayName);
         } catch {
           return reply.status(500).send({ error: 'update_failed' });
         }
@@ -119,7 +111,7 @@ export async function accountRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(404).send({ error: 'account_not_found' });
       }
 
-      return { user: accountOf(data.user) };
+      return { user: await accountOf(data.user) };
     },
   );
 

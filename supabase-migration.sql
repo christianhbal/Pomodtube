@@ -110,3 +110,34 @@ create policy "study_plans_own"
   on public.study_plans for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- 7) Nombre visible por usuario (sincronizado desde registro y perfil).
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default '' check (char_length(display_name) <= 60),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+
+grant select, insert, update, delete on public.profiles to authenticated;
+grant all on public.profiles to service_role;
+
+drop policy if exists "profiles_own" on public.profiles;
+create policy "profiles_own"
+  on public.profiles for all
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- Backfill del nombre para usuarios ya registrados que lo tenían en Auth.
+insert into public.profiles (id, display_name)
+select u.id, coalesce(u.raw_user_meta_data->>'displayName', '')
+from auth.users u
+on conflict (id) do nothing;
+
+update public.profiles p
+set display_name = u.raw_user_meta_data->>'displayName', updated_at = now()
+from auth.users u
+where p.id = u.id
+  and p.display_name = ''
+  and coalesce(u.raw_user_meta_data->>'displayName', '') <> '';

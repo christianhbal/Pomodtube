@@ -72,7 +72,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │       └── .env.example
 ├── brand/               # Logo principal (SVG/PNG) e icono a sangre (SVG/PNG)
 ├── logo.jpg             # Logo principal completo sobre fondo claro
-├── supabase-migration.sql # SQL para Supabase (fondos, goals, caché YouTube)
+├── supabase-migration.sql # SQL para Supabase (perfiles, fondos, goals, caché YouTube)
 ├── package.json         # Workspaces npm
 └── .gitignore
 ```
@@ -133,7 +133,8 @@ al teléfono, no a la PC.
 El timer funciona sin cuenta. **YouTube, las estadísticas y el perfil requieren
 iniciar sesión**; si no hay sesión, esas pestañas muestran el panel de acceso.
 El registro está abierto: cualquier persona puede crear una cuenta desde la app
-(el backend aplica un límite de 5 registros por minuto por IP).
+con nombre, email y contraseña (el backend aplica un límite de 5 registros por
+minuto por IP).
 
 El menú izquierdo es una píldora oscura y translúcida, flotante y sin texto,
 que se camufla con el fondo. Tiene seis pestañas con iconos:
@@ -190,7 +191,9 @@ grabaciones están en `apps/mobile/assets/sounds/CREDITS.md`.
 
 En **Perfil** se pueden cambiar los valores editables de la cuenta:
 
-- Nombre para mostrar (se guarda en `user_metadata.displayName`).
+- Nombre para mostrar (se guarda en `public.profiles.display_name` y se
+  sincroniza con `user_metadata.displayName`; aplica tanto a cuentas nuevas como
+  a usuarios ya registrados).
 - Email de acceso (se actualiza confirmado; el próximo login usa el nuevo).
 - Contraseña nueva (mínimo 8 caracteres).
 
@@ -373,8 +376,8 @@ para crear usuarios.
    ```
 
    Después corré también `supabase-migration.sql` (raíz del repo): crea/ajusta
-   `focus_backgrounds`, `app_backgrounds`, agrega `done` a `goals` y crea las
-   cachés de YouTube.
+   `profiles`, `focus_backgrounds`, `app_backgrounds`, agrega `done` a `goals` y
+   crea las cachés de YouTube.
 
 5. En **Authentication → Providers → Email**, desactivá
    **"Allow new users to sign up"**. El registro de la app crea usuarios
@@ -397,7 +400,7 @@ En Render/Fly/Railway usá `HOST=0.0.0.0` y agregá la URL de la web a
 |---|---|---|---|
 | `GET` | `/health` | No | Estado del servicio |
 | `GET` | `/v1/config` | No | Duraciones por defecto |
-| `POST` | `/v1/auth/register` | No (rate limit 5/min) | Crea usuario y devuelve JWT (registro abierto) |
+| `POST` | `/v1/auth/register` | No (rate limit 5/min) | Crea usuario con nombre, email y contraseña; devuelve JWT |
 | `POST` | `/v1/auth/login` | No | Devuelve JWT + refresh token |
 | `POST` | `/v1/auth/refresh` | No | Renueva el JWT |
 | `GET` | `/v1/auth/me` | JWT | Usuario actual |
