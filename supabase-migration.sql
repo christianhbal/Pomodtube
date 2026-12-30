@@ -114,9 +114,13 @@ create policy "study_plans_own"
 -- 7) Nombre visible por usuario (sincronizado desde registro y perfil).
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  display_name text not null default '' check (char_length(display_name) <= 60),
+  display_name text not null default '',
   updated_at timestamptz not null default now()
 );
+
+-- Si la tabla ya existía (por ejemplo creada a mano), agregamos solo lo que falta.
+alter table public.profiles add column if not exists display_name text not null default '';
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
 
 alter table public.profiles enable row level security;
 
