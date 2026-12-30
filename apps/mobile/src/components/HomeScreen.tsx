@@ -152,9 +152,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
                 onCustom={handleCustomBackground}
               />
             </View>
-            {!narrow ? (
-              <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
-            ) : null}
+            <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
           </View>
         </View>
       </ScrollView>
@@ -320,6 +318,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     letterSpacing: 1.2,
     textTransform: 'uppercase',
+    textAlign: 'right',
     textShadowColor: 'rgba(2, 8, 16, 0.8)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,
