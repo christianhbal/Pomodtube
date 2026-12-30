@@ -136,6 +136,13 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
           <DailyStreakCard narrow={narrow} />
 
           <View style={[styles.rainMeta, narrow && styles.rainMetaNarrow]}>
+            <BackgroundToggle
+              mode={config.mode}
+              disabled={!backgroundReady}
+              onDefault={handleDefaultBackground}
+              onCustom={handleCustomBackground}
+            />
+            <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
             <View style={styles.dots}>
               {Array.from({ length: sceneCount }, (_, dot) => (
                 <View
@@ -144,13 +151,6 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
                 />
               ))}
             </View>
-            <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
-            <BackgroundToggle
-              mode={config.mode}
-              disabled={!backgroundReady}
-              onDefault={handleDefaultBackground}
-              onCustom={handleCustomBackground}
-            />
           </View>
         </View>
       </ScrollView>

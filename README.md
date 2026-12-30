@@ -145,9 +145,9 @@ que se camufla con el fondo. Tiene seis pestañas con iconos:
   **racha diaria**
   abajo a la izquierda y un **Pomodoro / Focus funcional centrado** más grande
   que comparte el motor del timer con el Panel completo. Abajo a la derecha se
-  apilan, en este orden, los **3 puntos de rotación**, el rótulo «Lluvia · café y
-  estudio» y los **2 iconos del selector** (lluvia por defecto / elegir fotos
-  propias, que abre el panel para subir/cambiar fotos). Desde el botón **Ver
+  apilan, en este orden, los **2 iconos del selector** (lluvia por defecto /
+  elegir fotos propias, que abre el panel para subir/cambiar fotos), el rótulo
+  «Lluvia · café y estudio» y los **3 puntos de rotación**. Desde el botón **Ver
   aplicación completa** se accede al Panel completo (si no hay sesión, pide
   iniciar sesión para acceder a YouTube) o a Estadísticas.
 - **Panel completo** (pantalla con play y reloj): el layout de
