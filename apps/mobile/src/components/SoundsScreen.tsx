@@ -199,7 +199,7 @@ export function SoundsScreen() {
         </Text>
         <Text style={styles.subtitle}>
           Elegí lluvia, viento u olas para tus sesiones. Se reproducen solos al
-          empezar un foco de 25 minutos o el Focus libre, y se pausan al pausar
+          empezar un foco de 25 minutos o el Foco libre, y se pausan al pausar
           o terminar el timer. Tu mezcla queda guardada en este dispositivo.
         </Text>
       </View>

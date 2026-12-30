@@ -71,7 +71,7 @@ export function HomeTimerCard({ pomodoro, wide }: Props) {
         <View style={styles.modeTag}>
           <View style={[styles.dot, { backgroundColor: accent }]} />
           <Text style={styles.modeLabel} numberOfLines={1}>
-            {free ? 'Focus libre' : 'Pomodoro'}
+            {free ? 'Foco' : 'Pomodoro'}
           </Text>
         </View>
 
@@ -118,7 +118,7 @@ export function HomeTimerCard({ pomodoro, wide }: Props) {
         </Text>
 
         {free ? (
-          <Text style={styles.sub}>Corre hasta que lo detengas</Text>
+          <Text style={styles.sub}>Foco hasta que te detengas</Text>
         ) : (
           <>
             <View style={styles.track}>

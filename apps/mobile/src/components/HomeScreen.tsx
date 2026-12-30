@@ -52,7 +52,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
   const focusCta =
     auth.status === 'anonymous'
       ? 'Iniciá sesión para acceder a YouTube'
-      : 'Abrir aplicación completa';
+      : 'Ver aplicación completa';
 
   const handleDefaultBackground = () => {
     if (config.mode !== 'default') void setMode('default');
@@ -136,23 +136,21 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
           <DailyStreakCard narrow={narrow} />
 
           <View style={[styles.rainMeta, narrow && styles.rainMetaNarrow]}>
-            <View style={styles.rainMetaRow}>
-              <View style={styles.dots}>
-                {Array.from({ length: sceneCount }, (_, dot) => (
-                  <View
-                    key={dot}
-                    style={[styles.dot, dot === sceneIndex && styles.dotActive]}
-                  />
-                ))}
-              </View>
-              <BackgroundToggle
-                mode={config.mode}
-                disabled={!backgroundReady}
-                onDefault={handleDefaultBackground}
-                onCustom={handleCustomBackground}
-              />
+            <View style={styles.dots}>
+              {Array.from({ length: sceneCount }, (_, dot) => (
+                <View
+                  key={dot}
+                  style={[styles.dot, dot === sceneIndex && styles.dotActive]}
+                />
+              ))}
             </View>
             <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
+            <BackgroundToggle
+              mode={config.mode}
+              disabled={!backgroundReady}
+              onDefault={handleDefaultBackground}
+              onCustom={handleCustomBackground}
+            />
           </View>
         </View>
       </ScrollView>
@@ -322,11 +320,6 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(2, 8, 16, 0.8)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 6,
-  },
-  rainMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
   },
   dots: {
     flexDirection: 'row',

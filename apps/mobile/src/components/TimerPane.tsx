@@ -176,7 +176,7 @@ export function TimerPane({ pomodoro }: Props) {
 
           {free ? (
             <Text style={[styles.hint, showBackground && styles.textOnPhoto]}>
-              Corre hasta que lo detengas
+              Foco hasta que te detengas
             </Text>
           ) : (
             <>
