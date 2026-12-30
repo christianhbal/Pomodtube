@@ -30,7 +30,7 @@ export function FocusScreen({ pomodoro }: Props) {
   const header = (
     <View style={[styles.header, narrow && styles.headerNarrow]}>
       <View style={styles.headerText}>
-        <Text style={styles.eyebrow}>Complete Focus + YouTube</Text>
+        <Text style={styles.eyebrow}>Panel completo</Text>
         <Text style={[styles.title, narrow && styles.titleNarrow]}>
           Tu espacio de trabajo completo
         </Text>
