@@ -20,7 +20,7 @@ lateral flotante. Monorepo TypeScript con frontend y backend separados.
 │   │       │   ├── HomeTimerCard.tsx     # Pomodoro y Focus funcionales en Home
 │   │       │   ├── DailyStreakCard.tsx   # Racha diaria de foco (abajo a la izquierda)
 │   │       │   ├── DailyQuote.tsx        # Frase del día (arriba a la derecha)
-│   │       │   ├── FocusScreen.tsx       # Complete Focus + YouTube (layout actual)
+│   │       │   ├── FocusScreen.tsx       # Panel completo (video, estadísticas, objetivos y timer)
 │   │       │   ├── StatsScreen.tsx       # Pestaña de estadísticas
 │   │       │   ├── ProfileScreen.tsx     # Editar cuenta y eliminar cuenta
 │   │       │   ├── AuthPanel.tsx         # Login / registro
@@ -144,12 +144,13 @@ que se camufla con el fondo. Tiene seis pestañas con iconos:
   propias, si las personalizaste —, **frase del día** arriba a la derecha,
   **racha diaria**
   abajo a la izquierda y un **Pomodoro / Focus funcional centrado** más grande
-  que comparte el motor del timer con Complete Focus. El selector de dos
-  posiciones a la derecha alterna entre **lluvia por defecto** (izquierda) y
-  **elegir fotos propias** (derecha, abre el panel para subir/cambiar fotos).
-  Desde ahí también se abre Complete Focus + YouTube (si no hay sesión, el
-  botón pide iniciar sesión para acceder a YouTube) o Estadísticas.
-- **Complete Focus + YouTube** (pantalla con play y reloj): el layout de
+  que comparte el motor del timer con el Panel completo. El selector de dos
+  posiciones y los puntos de rotación van **arriba** del rótulo «Lluvia · café y
+  estudio»: la izquierda alterna entre **lluvia por defecto** y **elegir fotos
+  propias** (abre el panel para subir/cambiar fotos). Desde el botón **Abrir
+  aplicación completa** se accede al Panel completo (si no hay sesión, pide
+  iniciar sesión para acceder a YouTube) o a Estadísticas.
+- **Panel completo** (pantalla con play y reloj): el layout de
   trabajo completo con video, sugerencias, estadísticas, objetivos y timer. El
   timer sigue corriendo al cambiar de pestaña.
 - **Estadísticas**: la vista completa de promedios y minutos de foco.
@@ -164,9 +165,9 @@ que se camufla con el fondo. Tiene seis pestañas con iconos:
 Todas las pestañas comparten el mismo fondo (`AppBackdrop.tsx`), que sigue
 rotando cada minuto aunque cambies de pestaña, y el mismo estilo de paneles de
 vidrio oscuro (`theme.ts` → `glass`). Las fuentes y licencias de las fotos por
-defecto están en `apps/mobile/assets/rain/CREDITS.md`. Así pasar de Home a
-Complete Focus, Estadísticas o Perfil se siente como la misma app. En vertical,
-Complete Focus se recorre como una página para que video, estadísticas,
+defecto están en `apps/mobile/assets/rain/CREDITS.md`. Así pasar de Home al
+Panel completo, Estadísticas o Perfil se siente como la misma app. En vertical,
+el Panel completo se recorre como una página para que video, estadísticas,
 objetivos y timer tengan altura usable en el celular.
 
 La **frase del día** se elige de una lista precargada (`dailyQuote.ts`) según

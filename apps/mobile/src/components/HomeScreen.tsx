@@ -52,7 +52,7 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
   const focusCta =
     auth.status === 'anonymous'
       ? 'Iniciá sesión para acceder a YouTube'
-      : 'Abrir Complete Focus + YouTube';
+      : 'Abrir aplicación completa';
 
   const handleDefaultBackground = () => {
     if (config.mode !== 'default') void setMode('default');
@@ -136,9 +136,6 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
           <DailyStreakCard narrow={narrow} />
 
           <View style={[styles.rainMeta, narrow && styles.rainMetaNarrow]}>
-            {!narrow ? (
-              <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
-            ) : null}
             <View style={styles.rainMetaRow}>
               <View style={styles.dots}>
                 {Array.from({ length: sceneCount }, (_, dot) => (
@@ -155,6 +152,9 @@ export function HomeScreen({ pomodoro, onNavigate }: Props) {
                 onCustom={handleCustomBackground}
               />
             </View>
+            {!narrow ? (
+              <Text style={styles.rainMetaText}>{backgroundLabel}</Text>
+            ) : null}
           </View>
         </View>
       </ScrollView>

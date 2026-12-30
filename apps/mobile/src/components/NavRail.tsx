@@ -16,7 +16,7 @@ export const NAV_GUTTER = {
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'main', label: 'Home' },
-  { key: 'focus', label: 'Complete Focus + YouTube' },
+  { key: 'focus', label: 'Panel completo' },
   { key: 'stats', label: 'Estadísticas' },
   { key: 'plan', label: 'Plan de estudios (Experimental)' },
   { key: 'sounds', label: 'Sonidos' },
